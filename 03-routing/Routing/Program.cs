@@ -5,8 +5,11 @@ using Routing;
 using Shared;
 
 // dotnet run                        scripted model: shows the mechanics, free, no key
-// dotnet run -- --real [N]          a real model (ANTHROPIC_API_KEY, model from ROUTING_MODEL), N runs per ticket, costs money
-var real = args.Contains("--real");
+// dotnet run -- --real [N]          a real model through the API (ANTHROPIC_API_KEY), N runs per ticket, costs money
+// dotnet run -- --claude-cli [N]    a real model through Claude Code (`claude -p`, your subscription), N runs per ticket
+// The model comes from ROUTING_MODEL (default claude-haiku-5-5 for the API, haiku for the CLI).
+var cli = args.Contains("--claude-cli");
+var real = cli || args.Contains("--real");
 var repeat = real && args.Length > 1 && int.TryParse(args[^1], out var n) ? n : 1;
 
 if (!real)
@@ -44,16 +47,18 @@ if (!real)
     return;
 }
 
-if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY")))
+if (!cli && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY")))
 {
-    Console.Error.WriteLine("--real needs ANTHROPIC_API_KEY in the environment. Run without --real for the scripted model.");
+    Console.Error.WriteLine("--real needs ANTHROPIC_API_KEY in the environment. Use --claude-cli to run on your Claude subscription instead.");
     Environment.ExitCode = 1;
     return;
 }
 
-var model = Environment.GetEnvironmentVariable("ROUTING_MODEL") ?? "claude-haiku-5-5";
-IChatClient client = new AnthropicClient().AsIChatClient(model);
-Console.WriteLine($"Real model {model}, {repeat} run(s) per ticket.\n");
+var model = Environment.GetEnvironmentVariable("ROUTING_MODEL") ?? (cli ? "haiku" : "claude-haiku-5-5");
+IChatClient client = cli ? new ClaudeCliChatClient(model) : new AnthropicClient().AsIChatClient(model);
+Console.WriteLine($"Real model {model} via {(cli ? "Claude Code CLI" : "the Anthropic API")}, {repeat} run(s) per ticket.");
+if (cli) Console.WriteLine("Note: each CLI call carries Claude Code's own context, so this is close to, not the same as, a plain API call.");
+Console.WriteLine();
 
 foreach (var t in Tickets.All)
 {
