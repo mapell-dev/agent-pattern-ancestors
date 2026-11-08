@@ -1,0 +1,53 @@
+using Microsoft.Extensions.AI;
+
+namespace Routing;
+
+public enum Team { Billing, Technical, Account, Other }
+
+// The same teams plus one. Adding a route is a code change in shape 2 and a prompt change in both shapes.
+public enum TeamWithRefunds { Billing, Refunds, Technical, Account, Other }
+
+public static class Routers
+{
+    static string Prompt(IEnumerable<string> teams, string ticket) =>
+        $"""
+        Which support team should handle this ticket? Teams: {string.Join(", ", teams)}.
+        Use Other when no team fits.
+
+        Ticket: {ticket}
+        """;
+
+    /// <summary>
+    /// Shape 1: the model names the route, and the code trusts the name.
+    /// The C# twin of the Anthropic cookbook's route(): the label is looked up with no check,
+    /// so a label outside the set throws, and a wrong label inside the set passes silently.
+    /// </summary>
+    public static async Task<string> ModelNamesTheRoute(IChatClient model, IReadOnlyList<string> teams, string ticket)
+    {
+        var reply = await model.GetResponseAsync(Prompt(teams, ticket) + "\nReply with the team name only.");
+        var label = reply.Text.Trim().ToLowerInvariant();
+        var routes = teams.ToDictionary(t => t.ToLowerInvariant(), t => t);
+        return routes[label]; // KeyNotFoundException when the model's label is not a route
+    }
+
+    /// <summary>
+    /// Shape 2: the model writes one typed field, and ordinary code routes on it.
+    /// EIP's Content-Based Router (2003) with the content written by a model: the set of routes is closed
+    /// by the enum, and anything the model writes outside it, or not at all, lands on the default.
+    /// </summary>
+    public static async Task<TTeam> ModelWritesTheField<TTeam>(IChatClient model, string ticket, TTeam fallback)
+        where TTeam : struct, Enum
+    {
+        var reply = await model.GetResponseAsync<TTeam>(Prompt(Enum.GetNames<TTeam>(), ticket));
+        return reply.TryGetResult(out var team) ? team : fallback;
+    }
+
+    /// <summary>The router itself: plain code, first match wins, and a default arm for everything else.</summary>
+    public static string Handle(Team team) => team switch
+    {
+        Team.Billing => "billing prompt + invoice tools",
+        Team.Technical => "technical prompt + diagnostics tools",
+        Team.Account => "account prompt + identity tools",
+        _ => "no specialist: a person triages it",
+    };
+}

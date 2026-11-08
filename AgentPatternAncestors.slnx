@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/03-routing/">
+    <Project Path="03-routing/Routing.Tests/Routing.Tests.csproj" />
+    <Project Path="03-routing/Routing/Routing.csproj" />
+  </Folder>
+  <Folder Name="/shared/">
+    <Project Path="shared/Shared/Shared.csproj" />
+  </Folder>
+</Solution>

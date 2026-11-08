@@ -1,0 +1,78 @@
+﻿using System.Text.Json;
+using Anthropic;
+using Microsoft.Extensions.AI;
+using Routing;
+using Shared;
+
+// dotnet run                        scripted model: shows the mechanics, free, no key
+// dotnet run -- --real [N]          a real model (ANTHROPIC_API_KEY, model from ROUTING_MODEL), N runs per ticket, costs money
+var real = args.Contains("--real");
+var repeat = real && args.Length > 1 && int.TryParse(args[^1], out var n) ? n : 1;
+
+if (!real)
+{
+    var shape1 = new ScriptedChatClient(prompt => Find(prompt).ScriptedLabel);
+    var shape2 = new ScriptedChatClient(prompt => Find(prompt).ScriptedJson);
+
+    Console.WriteLine("Scripted model. The answers are fixed in Tickets.cs; this run shows what each shape does with them.\n");
+    Console.WriteLine("Shape 1: the model names the route");
+    foreach (var t in Tickets.All)
+    {
+        string outcome;
+        try
+        {
+            var route = await Routers.ModelNamesTheRoute(shape1, Enum.GetNames<Team>(), t.Text);
+            outcome = route == t.Expected.ToString() ? "ok" : $"MISROUTED to {route}, no error";
+        }
+        catch (KeyNotFoundException e) { outcome = $"CRASH: {e.Message}"; }
+        Console.WriteLine($"  {t.Expected,-9} {Show(t.ScriptedLabel),-44} {outcome}");
+    }
+
+    Console.WriteLine("\nShape 2: the model writes the field, code routes it");
+    foreach (var t in Tickets.All)
+    {
+        var team = await Routers.ModelWritesTheField(shape2, t.Text, Team.Other);
+        var outcome = team == t.Expected ? "ok"
+            : team == Team.Other ? "sent to Other: a person sees it"
+            : $"MISROUTED to {team}, no error";
+        Console.WriteLine($"  {t.Expected,-9} {Show(t.ScriptedJson),-44} {outcome,-32} -> {Routers.Handle(team)}");
+    }
+
+    var schema = (shape2.LastOptions?.ResponseFormat as ChatResponseFormatJson)?.Schema;
+    Console.WriteLine($"\nSchema sent with shape 2: {(schema is { } s ? JsonSerializer.Serialize(s) : "none")}");
+    Console.WriteLine("\nThe fourth-route experiment (does adding Refunds move other tickets?) needs a real model: --real.");
+    return;
+}
+
+var model = Environment.GetEnvironmentVariable("ROUTING_MODEL") ?? "claude-haiku-5-5";
+IChatClient client = new AnthropicClient().AsIChatClient(model);
+Console.WriteLine($"Real model {model}, {repeat} run(s) per ticket.\n");
+
+foreach (var t in Tickets.All)
+{
+    var three1 = new List<string>(); var four1 = new List<string>(); var three2 = new List<string>(); var four2 = new List<string>();
+    for (var i = 0; i < repeat; i++)
+    {
+        three1.Add(await Try(() => Routers.ModelNamesTheRoute(client, Enum.GetNames<Team>(), t.Text)));
+        four1.Add(await Try(() => Routers.ModelNamesTheRoute(client, Enum.GetNames<TeamWithRefunds>(), t.Text)));
+        three2.Add((await Routers.ModelWritesTheField(client, t.Text, Team.Other)).ToString());
+        four2.Add((await Routers.ModelWritesTheField(client, t.Text, TeamWithRefunds.Other)).ToString());
+    }
+    // A ticket whose right answer did not change when Refunds was added, but whose route did.
+    var unchanged = t.Expected.ToString() == t.ExpectedWithRefunds.ToString();
+    string Moved(List<string> a, List<string> b) => unchanged && !a.SequenceEqual(b) ? "  MOVED" : "";
+    Console.WriteLine($"{t.Text}");
+    Console.WriteLine($"  expected {t.Expected} / {t.ExpectedWithRefunds}");
+    Console.WriteLine($"  shape 1: {string.Join(",", three1)} / {string.Join(",", four1)}{Moved(three1, four1)}");
+    Console.WriteLine($"  shape 2: {string.Join(",", three2)} / {string.Join(",", four2)}{Moved(three2, four2)}");
+}
+
+static async Task<string> Try(Func<Task<string>> route)
+{
+    try { return await route(); }
+    catch (KeyNotFoundException) { return "CRASH"; }
+}
+
+static Ticket Find(string prompt) => Tickets.All.Single(t => prompt.Contains(t.Text));
+
+static string Show(string reply) => $"'{reply}'";
