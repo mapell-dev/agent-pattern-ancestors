@@ -72,33 +72,38 @@ foreach (var t in Tickets.All)
         three2.Add((await Routers.ModelWritesTheField(client, t.Text, Team.Other)).ToString());
         four2.Add((await Routers.ModelWritesTheField(client, t.Text, TeamWithRefunds.Other)).ToString());
     }
-    // A ticket whose right answer did not change when Refunds was added, but whose route did.
+    // A ticket whose right team did not change when Refunds was added, but which the model sent to Refunds.
     var unchanged = t.Expected.ToString() == t.ExpectedWithRefunds.ToString();
-    string Moved(List<string> a, List<string> b) => unchanged && !a.SequenceEqual(b) ? "  MOVED" : "";
+    string Pulled(List<string> four) => unchanged && four.Contains(nameof(TeamWithRefunds.Refunds)) ? "  PULLED INTO REFUNDS" : "";
+    string Varied(params List<string>[] runs) => runs.Any(r => r.Distinct().Count() > 1) ? "  varies between identical runs" : "";
     Console.WriteLine($"{t.Text}");
     Console.WriteLine($"  expected {t.Expected} / {t.ExpectedWithRefunds}");
-    Console.WriteLine($"  shape 1: {string.Join(",", three1)} / {string.Join(",", four1)}{Moved(three1, four1)}");
-    Console.WriteLine($"  shape 2: {string.Join(",", three2)} / {string.Join(",", four2)}{Moved(three2, four2)}");
+    Console.WriteLine($"  shape 1: {string.Join(",", three1)} / {string.Join(",", four1)}{Pulled(four1)}{Varied(three1, four1)}");
+    Console.WriteLine($"  shape 2: {string.Join(",", three2)} / {string.Join(",", four2)}{Pulled(four2)}{Varied(three2, four2)}");
 }
 
-// Summary: right answers (clear / boundary tickets), tickets that moved, tickets whose answers varied across runs, crashes.
-Console.WriteLine("\nSummary                      right (clear)  right (boundary)  moved  varied  crashes");
-foreach (var (name, pick, expected, other) in new (string, Func<int, List<string>>, Func<Ticket, string>, Func<int, List<string>>)[]
+// Summary: right answers (clear / boundary tickets), answers pulled into the new Refunds team on tickets whose
+// right team did not change ("pulled"), tickets whose answers varied across identical runs, crashes.
+// Not a "moved" count: answers already vary between identical runs, so a difference between the two configurations
+// is not by itself an effect of adding the route.
+Console.WriteLine("\nSummary                      right (clear)  right (boundary)  pulled  varied  crashes");
+foreach (var (name, pick, expected) in new (string, Func<int, List<string>>, Func<Ticket, string>)[]
 {
-    ("shape 1, three teams", i => rows[i].Three1, t => t.Expected.ToString(), i => rows[i].Four1),
-    ("shape 1, with Refunds", i => rows[i].Four1, t => t.ExpectedWithRefunds.ToString(), i => rows[i].Three1),
-    ("shape 2, three teams", i => rows[i].Three2, t => t.Expected.ToString(), i => rows[i].Four2),
-    ("shape 2, with Refunds", i => rows[i].Four2, t => t.ExpectedWithRefunds.ToString(), i => rows[i].Three2),
+    ("shape 1, three teams", i => rows[i].Three1, t => t.Expected.ToString()),
+    ("shape 1, with Refunds", i => rows[i].Four1, t => t.ExpectedWithRefunds.ToString()),
+    ("shape 2, three teams", i => rows[i].Three2, t => t.Expected.ToString()),
+    ("shape 2, with Refunds", i => rows[i].Four2, t => t.ExpectedWithRefunds.ToString()),
 })
 {
     int Right(bool boundary) => Enumerable.Range(0, rows.Count).Where(i => rows[i].T.Boundary == boundary)
         .Sum(i => pick(i).Count(r => r == expected(rows[i].T)));
     int Total(bool boundary) => rows.Count(r => r.T.Boundary == boundary) * repeat;
-    var moved = Enumerable.Range(0, rows.Count).Count(i =>
-        rows[i].T.Expected.ToString() == rows[i].T.ExpectedWithRefunds.ToString() && !pick(i).SequenceEqual(other(i)));
+    var pulled = Enumerable.Range(0, rows.Count)
+        .Where(i => rows[i].T.Expected.ToString() == rows[i].T.ExpectedWithRefunds.ToString())
+        .Sum(i => pick(i).Count(r => r == nameof(TeamWithRefunds.Refunds)));
     var varied = Enumerable.Range(0, rows.Count).Count(i => pick(i).Distinct().Count() > 1);
     var crashes = Enumerable.Range(0, rows.Count).Sum(i => pick(i).Count(r => r == "CRASH"));
-    Console.WriteLine($"{name,-28} {Right(false),3}/{Total(false),-10} {Right(true),3}/{Total(true),-13} {moved,5}  {varied,6}  {crashes,7}");
+    Console.WriteLine($"{name,-28} {Right(false),3}/{Total(false),-10} {Right(true),3}/{Total(true),-13} {pulled,6}  {varied,6}  {crashes,7}");
 }
 
 static async Task<string> Try(Func<Task<string>> route)
