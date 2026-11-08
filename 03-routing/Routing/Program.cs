@@ -44,6 +44,13 @@ if (!real)
     return;
 }
 
+if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY")))
+{
+    Console.Error.WriteLine("--real needs ANTHROPIC_API_KEY in the environment. Run without --real for the scripted model.");
+    Environment.ExitCode = 1;
+    return;
+}
+
 var model = Environment.GetEnvironmentVariable("ROUTING_MODEL") ?? "claude-haiku-5-5";
 IChatClient client = new AnthropicClient().AsIChatClient(model);
 Console.WriteLine($"Real model {model}, {repeat} run(s) per ticket.\n");
