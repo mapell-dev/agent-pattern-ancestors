@@ -60,9 +60,11 @@ Console.WriteLine($"Real model {model} via {(cli ? "Claude Code CLI" : "the Anth
 if (cli) Console.WriteLine("Note: each CLI call carries Claude Code's own context, so this is close to, not the same as, a plain API call.");
 Console.WriteLine();
 
+var rows = new List<(Ticket T, List<string> Three1, List<string> Four1, List<string> Three2, List<string> Four2)>();
 foreach (var t in Tickets.All)
 {
     var three1 = new List<string>(); var four1 = new List<string>(); var three2 = new List<string>(); var four2 = new List<string>();
+    rows.Add((t, three1, four1, three2, four2));
     for (var i = 0; i < repeat; i++)
     {
         three1.Add(await Try(() => Routers.ModelNamesTheRoute(client, Enum.GetNames<Team>(), t.Text)));
@@ -77,6 +79,26 @@ foreach (var t in Tickets.All)
     Console.WriteLine($"  expected {t.Expected} / {t.ExpectedWithRefunds}");
     Console.WriteLine($"  shape 1: {string.Join(",", three1)} / {string.Join(",", four1)}{Moved(three1, four1)}");
     Console.WriteLine($"  shape 2: {string.Join(",", three2)} / {string.Join(",", four2)}{Moved(three2, four2)}");
+}
+
+// Summary: right answers (clear / boundary tickets), tickets that moved, tickets whose answers varied across runs, crashes.
+Console.WriteLine("\nSummary                      right (clear)  right (boundary)  moved  varied  crashes");
+foreach (var (name, pick, expected, other) in new (string, Func<int, List<string>>, Func<Ticket, string>, Func<int, List<string>>)[]
+{
+    ("shape 1, three teams", i => rows[i].Three1, t => t.Expected.ToString(), i => rows[i].Four1),
+    ("shape 1, with Refunds", i => rows[i].Four1, t => t.ExpectedWithRefunds.ToString(), i => rows[i].Three1),
+    ("shape 2, three teams", i => rows[i].Three2, t => t.Expected.ToString(), i => rows[i].Four2),
+    ("shape 2, with Refunds", i => rows[i].Four2, t => t.ExpectedWithRefunds.ToString(), i => rows[i].Three2),
+})
+{
+    int Right(bool boundary) => Enumerable.Range(0, rows.Count).Where(i => rows[i].T.Boundary == boundary)
+        .Sum(i => pick(i).Count(r => r == expected(rows[i].T)));
+    int Total(bool boundary) => rows.Count(r => r.T.Boundary == boundary) * repeat;
+    var moved = Enumerable.Range(0, rows.Count).Count(i =>
+        rows[i].T.Expected.ToString() == rows[i].T.ExpectedWithRefunds.ToString() && !pick(i).SequenceEqual(other(i)));
+    var varied = Enumerable.Range(0, rows.Count).Count(i => pick(i).Distinct().Count() > 1);
+    var crashes = Enumerable.Range(0, rows.Count).Sum(i => pick(i).Count(r => r == "CRASH"));
+    Console.WriteLine($"{name,-28} {Right(false),3}/{Total(false),-10} {Right(true),3}/{Total(true),-13} {moved,5}  {varied,6}  {crashes,7}");
 }
 
 static async Task<string> Try(Func<Task<string>> route)

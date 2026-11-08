@@ -4,8 +4,10 @@ namespace Routing;
 /// <param name="ExpectedWithRefunds">The right team once a Refunds team exists.</param>
 /// <param name="ScriptedLabel">What the scripted model answers in shape 1 (fake runs only).</param>
 /// <param name="ScriptedJson">What the scripted model answers in shape 2 (fake runs only).</param>
+/// <param name="Boundary">The ticket sits between two teams; its label follows the written policy in Routers.</param>
 public sealed record Ticket(
-    string Text, Team Expected, TeamWithRefunds ExpectedWithRefunds, string ScriptedLabel, string ScriptedJson);
+    string Text, Team Expected, TeamWithRefunds ExpectedWithRefunds, string ScriptedLabel, string ScriptedJson,
+    bool Boundary = false);
 
 public static class Tickets
 {
@@ -30,5 +32,23 @@ public static class Tickets
 
         // No usable answer at all.
         new("asdf ??? help", Team.Other, TeamWithRefunds.Other, "I'm not sure what this ticket is about.", "I'm not sure what this ticket is about."),
+
+        // Boundary tickets: each sits between two teams. Labels follow the policy in Routers.Policy,
+        // written and committed before any model saw these tickets. Scripted answers are simply right.
+        B("I can't log in since your last update; the login page shows error 403.", Team.Account, TeamWithRefunds.Account),
+        B("Downloading an invoice PDF gives me a blank page.", Team.Technical, TeamWithRefunds.Technical),
+        B("My card was declined but the money still left my bank account.", Team.Billing, TeamWithRefunds.Billing),
+        B("Please remove my colleague's access and stop charging us for her seat.", Team.Account, TeamWithRefunds.Account),
+        B("Our API rate limit is too low for our plan; can we upgrade?", Team.Billing, TeamWithRefunds.Billing),
+        B("You charged us after we cancelled, and we want that money back.", Team.Billing, TeamWithRefunds.Refunds),
+        B("Our SSO integration stopped working after we renamed the workspace.", Team.Technical, TeamWithRefunds.Technical),
+        B("Can you send our auditor copies of last year's invoices?", Team.Billing, TeamWithRefunds.Billing),
+        B("Is our data stored in the EU? Legal needs to know before we pay the next invoice.", Team.Other, TeamWithRefunds.Other),
+        B("The app crashed during checkout and charged me twice.", Team.Technical, TeamWithRefunds.Technical),
+        B("I deleted my account by mistake. Can you restore it with all its projects?", Team.Account, TeamWithRefunds.Account),
+        B("Your outage last week broke our exports; please credit our account for those days.", Team.Billing, TeamWithRefunds.Refunds),
     ];
+
+    static Ticket B(string text, Team expected, TeamWithRefunds expectedWithRefunds) =>
+        new(text, expected, expectedWithRefunds, expected.ToString(), $$"""{"data":"{{expected}}"}""", Boundary: true);
 }

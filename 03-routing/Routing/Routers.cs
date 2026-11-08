@@ -9,10 +9,29 @@ public enum TeamWithRefunds { Billing, Refunds, Technical, Account, Other }
 
 public static class Routers
 {
+    // The routing policy. A boundary ticket has a right answer only because this is written down.
+    static string Policy(IEnumerable<string> teams)
+    {
+        var refunds = teams.Contains("Refunds");
+        var owns = new Dictionary<string, string>
+        {
+            ["Billing"] = "invoices, charges, payment methods, plans and prices"
+                          + (refunds ? "" : ", refunds and credits"),
+            ["Refunds"] = "any request to get money back or to be credited, including after a cancellation or an outage",
+            ["Technical"] = "errors, crashes, bugs, performance, integrations",
+            ["Account"] = "profile, login, users and their access, workspace settings, deleting or restoring an account",
+            ["Other"] = "anything no team above owns",
+        };
+        return string.Join("\n", teams.Select(t => $"- {t}: {owns[t]}"));
+    }
+
     static string Prompt(IEnumerable<string> teams, string ticket) =>
         $"""
-        Which support team should handle this ticket? Teams: {string.Join(", ", teams)}.
-        Use Other when no team fits.
+        Which support team should handle this ticket?
+
+        {Policy(teams)}
+
+        If a ticket asks for more than one thing, pick the team that owns the first thing it asks for.
 
         Ticket: {ticket}
         """;
