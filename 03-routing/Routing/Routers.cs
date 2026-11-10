@@ -9,11 +9,29 @@ public enum TeamWithRefunds { Billing, Refunds, Technical, Account, Other }
 
 public static class Routers
 {
+    // ROUTING_POLICY=disjoint: the same policy with the overlaps written out, each description saying where its
+    // neighbour's share starts. Every ticket keeps its label; only the wording at the borders changes. Written after
+    // the 2026-11-08 run to test whether the misses came from overlapping descriptions.
+    static readonly bool Disjoint = Environment.GetEnvironmentVariable("ROUTING_POLICY") == "disjoint";
+
     // The routing policy. A boundary ticket has a right answer only because this is written down.
-    static string Policy(IEnumerable<string> teams)
+    public static string Policy(IEnumerable<string> teams)
     {
         var refunds = teams.Contains("Refunds");
-        var owns = new Dictionary<string, string>
+        var owns = Disjoint ? new Dictionary<string, string>
+        {
+            ["Billing"] = "what an invoice says and what we charge: invoices and copies of them, charges, payment methods, "
+                          + "plans, plan limits, prices and upgrades" + (refunds ? "" : ", refunds and credits")
+                          + ". An invoice or payment page that fails to load or shows an error is Technical",
+            ["Refunds"] = "any request to get money back or to be credited, including after a cancellation or an outage",
+            ["Technical"] = "anything that does not work as it should: errors, crashes, bugs, blank or broken pages and "
+                            + "downloads (invoice downloads included), performance, and integrations with other systems, "
+                            + "SSO included. Login problems are Account",
+            ["Account"] = "who can use the product: profile, login and sign-in problems (login errors included), users and "
+                          + "their access, the workspace's name and members, deleting or restoring an account. "
+                          + "Integrations are Technical, even when a workspace change broke them",
+            ["Other"] = "anything no team above owns, including questions about the company, legal or compliance",
+        } : new Dictionary<string, string>
         {
             ["Billing"] = "invoices, charges, payment methods, plans and prices"
                           + (refunds ? "" : ", refunds and credits"),

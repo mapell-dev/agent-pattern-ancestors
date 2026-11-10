@@ -8,6 +8,8 @@ using Shared;
 // dotnet run -- --real [N]          a real model through the API (ANTHROPIC_API_KEY), N runs per ticket, costs money
 // dotnet run -- --claude-cli [N]    a real model through Claude Code (`claude -p`, your subscription), N runs per ticket
 // The model comes from ROUTING_MODEL (default claude-haiku-5-5 for the API, haiku for the CLI).
+// ROUTING_POLICY=disjoint uses the rewritten team descriptions (Routers.Policy); ROUTING_TICKETS=boundary or clear
+// runs only that half of the test set.
 var cli = args.Contains("--claude-cli");
 var real = cli || args.Contains("--real");
 var repeat = real && args.Length > 1 && int.TryParse(args[^1], out var n) ? n : 1;
@@ -56,12 +58,16 @@ if (!cli && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ANTHROPIC_A
 
 var model = Environment.GetEnvironmentVariable("ROUTING_MODEL") ?? (cli ? "haiku" : "claude-haiku-5-5");
 IChatClient client = cli ? new ClaudeCliChatClient(model) : new AnthropicClient().AsIChatClient(model);
-Console.WriteLine($"Real model {model} via {(cli ? "Claude Code CLI" : "the Anthropic API")}, {repeat} run(s) per ticket.");
+var only = Environment.GetEnvironmentVariable("ROUTING_TICKETS");
+var tickets = Tickets.All.Where(t => only switch { "boundary" => t.Boundary, "clear" => !t.Boundary, _ => true }).ToList();
+Console.WriteLine($"Real model {model} via {(cli ? "Claude Code CLI" : "the Anthropic API")}, {repeat} run(s) per ticket, "
+    + $"{tickets.Count} tickets ({only ?? "all"}), policy {Environment.GetEnvironmentVariable("ROUTING_POLICY") ?? "original"}:");
+Console.WriteLine(Routers.Policy(Enum.GetNames<TeamWithRefunds>()));
 if (cli) Console.WriteLine("Note: each CLI call carries Claude Code's own context, so this is close to, not the same as, a plain API call.");
 Console.WriteLine();
 
 var rows = new List<(Ticket T, List<string> Three1, List<string> Four1, List<string> Three2, List<string> Four2)>();
-foreach (var t in Tickets.All)
+foreach (var t in tickets)
 {
     var three1 = new List<string>(); var four1 = new List<string>(); var three2 = new List<string>(); var four2 = new List<string>();
     rows.Add((t, three1, four1, three2, four2));
