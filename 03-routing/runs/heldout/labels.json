@@ -1,0 +1,14 @@
+[
+{"id":"h01","policyA":"Technical","policyAConfidence":"soft","policyB":"Technical","policyBConfidence":"firm","reason":"Card update fails with an error; A could read it as payment methods (Billing), B explicitly sends failing payment pages to Technical."},
+{"id":"h02","policyA":"Billing","policyAConfidence":"soft","policyB":"Billing","policyBConfidence":"soft","reason":"First ask is about being charged for 40 seats, though the seat counter may be a bug."},
+{"id":"h03","policyA":"Technical","policyAConfidence":"soft","policyB":"Technical","policyBConfidence":"firm","reason":"SSO/SAML integration error; A could see it as login (Account), B names SSO as Technical."},
+{"id":"h04","policyA":"Account","policyAConfidence":"soft","policyB":"Account","policyBConfidence":"soft","reason":"Repeated logouts after a profile email change are a login/profile issue, but could be read as a bug."},
+{"id":"h05","policyA":"Billing","policyAConfidence":"firm","policyB":"Billing","policyBConfidence":"firm","reason":"Asks what the next invoice will charge for removed users."},
+{"id":"h06","policyA":"Account","policyAConfidence":"soft","policyB":"Account","policyBConfidence":"soft","reason":"Billing contact change is a workspace-settings question but touches billing."},
+{"id":"h07","policyA":"Account","policyAConfidence":"soft","policyB":"Other","policyBConfidence":"soft","reason":"Workspace merge fits A's workspace settings; B limits Account to name and members, leaving this unowned."},
+{"id":"h08","policyA":"Other","policyAConfidence":"soft","policyB":"Other","policyBConfidence":"firm","reason":"GDPR data request is legal/compliance in B; A has no owner, though profile data could pull it to Account."},
+{"id":"h09","policyA":"Billing","policyAConfidence":"firm","policyB":"Billing","policyBConfidence":"firm","reason":"Discount question concerns plans and prices."},
+{"id":"h10","policyA":"Other","policyAConfidence":"soft","policyB":"Other","policyBConfidence":"firm","reason":"W-9 and vendor form are company/legal paperwork; A could stretch to payments."},
+{"id":"h11","policyA":"Billing","policyAConfidence":"firm","policyB":"Billing","policyBConfidence":"firm","reason":"First ask is a seat removal and refund; the CSV timeout is second."},
+{"id":"h12","policyA":"Account","policyAConfidence":"firm","policyB":"Account","policyBConfidence":"firm","reason":"First ask is restoring a deleted account; the overage question is second."}
+]
