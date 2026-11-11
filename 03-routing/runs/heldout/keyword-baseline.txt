@@ -1,0 +1,12 @@
+held h01 Billing/Technical keyword Billing   Every time I try to update our company card on the billing page it just spins and then says "Something went wrong, please try again." Our renewal is due Friday.
+held h02 Billing/Technical keyword Account   We got billed for 40 seats this month but the admin dashboard only shows 28 active users. Is the seat counter broken or are we missing something?
+held h03 Technical/Account keyword Account   Since this morning nobody on our team can sign in through Okta SSO, we all get an "invalid SAML response" error.
+held h04 Technical/Account keyword Account   After I changed the email address on my profile, the app keeps logging me out every few minutes on both Chrome and the desktop app.
+held h05 Billing/Account   keyword Account   We removed three people from our workspace last week. Will they still show up as paid seats on the next invoice, or do I need to do something else?
+held h06 Billing/Account   keyword Account   Our previous office manager left and her name is still the billing contact. How do I switch that to someone on our finance team? I can't find it anywhere in the workspace settings.
+held h07 Account/Other     keyword Account   Our company was just acquired and we need to move everything from our workspace into the parent company's. Who should I talk to about how that works?
+held h08 Account/Other     keyword Account   Under GDPR I'd like a copy of all personal data you hold about me and my user account, please.
+held h09 Billing/Other     keyword Billing   Do you offer any discount for nonprofits? We're a registered charity and the Team plan is a bit over our budget.
+held h10 Billing/Other     keyword Billing   Our AP department needs your W-9 and a signed vendor form before they can set you up as a supplier and pay anything.
+held h11 multi-intent      keyword Billing   Please remove the extra seat we added by mistake yesterday and refund it. Also, the CSV export on the Reports page has been timing out for us since Monday.
+held h12 multi-intent      keyword Account   One of our admins accidentally deleted a teammate's account yesterday, can you restore it? And once she's back, I'd like to understand why we were charged an overage fee this month.

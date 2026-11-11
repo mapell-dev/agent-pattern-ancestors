@@ -1,0 +1,23 @@
+calls: 240; model ids: ['claude-haiku-5-5']; crashes: 0
+comparable tickets: 11; excluded (labels differ between policies): ['h07']
+
+ticket label      orig right rewr right  orig answers / rewritten answers
+h01    Technical (soft)    0/10      10/10     Billing,Billing,Billing,Billing,Billing | Billing,Billing,Billing,Billing,Billing  //  Technical,Technical,Technical,Technical,Technical | Technical,Technical,Technical,Technical,Technical
+h02    Billing (soft)   10/10       8/10     Billing,Billing,Billing,Billing,Billing | Billing,Billing,Billing,Billing,Billing  //  Billing,Technical,Billing,Billing,Billing | Billing,Billing,Technical,Billing,Billing
+h03    Technical (soft)    3/10       9/10     Account,Technical,Account,Account,Account | Account,Account,Account,Technical,Technical  //  Technical,Technical,Technical,Technical,Technical | Account,Technical,Technical,Technical,Technical
+h04    Account (soft)    7/10      10/10     Technical,Technical,Account,Technical,Account | Account,Account,Account,Account,Account  //  Account,Account,Account,Account,Account | Account,Account,Account,Account,Account
+h05    Billing      10/10      10/10     Billing,Billing,Billing,Billing,Billing | Billing,Billing,Billing,Billing,Billing  //  Billing,Billing,Billing,Billing,Billing | Billing,Billing,Billing,Billing,Billing
+h06    Account (soft)    0/10       0/10     Billing,Billing,Billing,Billing,Billing | Billing,Billing,Billing,Billing,Billing  //  Billing,Billing,Billing,Billing,Billing | Billing,Billing,Billing,Billing,Billing
+h08    Other (soft)    0/10       9/10     Account,Account,Account,Account,Account | Account,Account,Account,Account,Account  //  Other,Other,Billing,Other,Other | Other,Other,Other,Other,Other
+h09    Billing       6/10      10/10     Other,Other,Account,Billing,Other | Billing,Billing,Billing,Billing,Billing  //  Billing,Billing,Billing,Billing,Billing | Billing,Billing,Billing,Billing,Billing
+h10    Other (soft)    1/10      10/10     Billing,Billing,Billing,Billing,Other | Billing,Billing,Billing,Billing,Billing  //  Other,Other,Other,Other,Other | Other,Other,Other,Other,Other
+h11    Billing       9/10      10/10     Billing,Billing,Billing,Billing,Billing | Billing,Account,Billing,Billing,Billing  //  Billing,Billing,Billing,Billing,Billing | Billing,Billing,Billing,Billing,Billing
+h12    Account      10/10      10/10     Account,Account,Account,Account,Account | Account,Account,Account,Account,Account  //  Account,Account,Account,Account,Account | Account,Account,Account,Account,Account
+
+arm        right   misses  tickets with a miss  tickets that varied
+original    56/110     54          8 of 11            5 of 11
+rewritten   96/110     14          4 of 11            3 of 11
+
+informative (original misses on >= 3 comparable tickets): True (8)
+drop in total misses: 54 -> 14 = 74% (tuned tickets: 75%)
+verdict: CONFIRMED: fewer tickets with a miss, fewer varied, drop under 75%
