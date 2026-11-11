@@ -13,7 +13,7 @@ model input is byte-identical across calls?
   10.11.0: the demo's existing `--real` path. No CLI, no injected context. The request is built from the same prompt
   text and options every time; the SDK sends no `temperature` (13.4.0 does not read `ChatOptions.Temperature`), so
   the API default applies.
-- **Model.** `claude-haiku-5-5`, pinned by id (`ROUTING_MODEL`); the response's model id is printed per run.
+- **Model.** `claude-haiku-5-5`, pinned by id (`ROUTING_MODEL`), a dated id rather than an alias, so no resolution step; the `--real` path does not record the response's model id per call.
 - **Tickets and policy.** The 12 boundary tickets from `Tickets.cs`, original descriptions (no `ROUTING_POLICY`),
   labels from `LABELS.md`.
 - **Conditions.** Both shapes, both team sets (three teams; with Refunds), 5 runs per ticket and configuration:
