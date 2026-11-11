@@ -10,6 +10,23 @@ using Shared;
 // The model comes from ROUTING_MODEL (default claude-haiku-5-5 for the API, haiku for the CLI).
 // ROUTING_POLICY=disjoint uses the rewritten team descriptions (Routers.Policy); ROUTING_TICKETS=boundary or clear
 // runs only that half of the test set.
+// dotnet run -- --keyword [tickets.json]          the deterministic keyword baseline, no model
+// dotnet run -- --heldout N tickets.json out.jsonl  the held-out run (runs/HELDOUT-PLAN.md), Claude Code CLI, N runs
+if (args.Contains("--keyword"))
+{
+    var extra = args.Length > 1 ? System.Text.Json.JsonSerializer.Deserialize<List<HeldOut.HeldOutTicket>>(
+        File.ReadAllText(args[1]), new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))! : [];
+    foreach (var t in Tickets.All) Console.WriteLine($"old  {(t.Boundary ? "boundary" : "clear   ")} expected {t.Expected,-9} keyword {KeywordRouter.Route(t.Text),-9} {t.Text}");
+    foreach (var t in extra) Console.WriteLine($"held {t.Id} {t.Pair,-17} keyword {KeywordRouter.Route(t.Text),-9} {t.Text}");
+    return;
+}
+if (args.Contains("--heldout"))
+{
+    var heldOutModel = Environment.GetEnvironmentVariable("ROUTING_MODEL") ?? "haiku";
+    await HeldOut.RunAsync(new ClaudeCliChatClient(heldOutModel), args[2], args[3], int.Parse(args[1]), seed: 20261111);
+    return;
+}
+
 var cli = args.Contains("--claude-cli");
 var real = cli || args.Contains("--real");
 var repeat = real && args.Length > 1 && int.TryParse(args[^1], out var n) ? n : 1;

@@ -47,8 +47,14 @@ public sealed class ClaudeCliChatClient(string model = "haiku") : IChatClient
             throw new InvalidOperationException($"claude -p exited {process.ExitCode}: {stderr}");
 
         var result = JsonDocument.Parse(stdout).RootElement.GetProperty("result").GetString() ?? "";
-        return new ChatResponse(new ChatMessage(ChatRole.Assistant, result));
+        return new ChatResponse(new ChatMessage(ChatRole.Assistant, result)) { ModelId = ModelIdFrom(stdout) };
     }
+
+    /// <summary>The model the CLI actually used (an alias like "haiku" resolves to a dated id), from its JSON output.</summary>
+    public static string? ModelIdFrom(string cliJson) =>
+        JsonDocument.Parse(cliJson).RootElement.TryGetProperty("modelUsage", out var usage)
+            ? usage.EnumerateObject().Select(p => p.Name).FirstOrDefault()
+            : null;
 
     static void StripDraftMarker(JsonNode? node)
     {

@@ -12,7 +12,8 @@ public static class Routers
     // ROUTING_POLICY=disjoint: the same policy with the overlaps written out, each description saying where its
     // neighbour's share starts. Every ticket keeps its label; only the wording at the borders changes. Written after
     // the 2026-11-08 run to test whether the misses came from overlapping descriptions.
-    static readonly bool Disjoint = Environment.GetEnvironmentVariable("ROUTING_POLICY") == "disjoint";
+    // Settable so the held-out run can interleave both policies in one random call order.
+    public static bool Disjoint { get; set; } = Environment.GetEnvironmentVariable("ROUTING_POLICY") == "disjoint";
 
     // The routing policy. A boundary ticket has a right answer only because this is written down.
     public static string Policy(IEnumerable<string> teams)
