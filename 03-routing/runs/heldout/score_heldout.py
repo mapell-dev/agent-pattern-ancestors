@@ -1,4 +1,5 @@
-"""Score the held-out run against runs/HELDOUT-PLAN.md. Usage: python3 score_heldout.py <heldout dir>"""
+"""Score the held-out run against runs/HELDOUT-PLAN.md. Usage: python3 score_heldout.py <heldout dir> [calls.jsonl]
+(the optional calls file scores another path's run, e.g. heldout-api/calls.jsonl, on the same tickets and labels)"""
 import json, sys
 from collections import defaultdict
 from pathlib import Path
@@ -6,7 +7,8 @@ from pathlib import Path
 d = Path(sys.argv[1])
 labels = {x["id"]: x for x in json.loads((d / "labels.json").read_text())}
 tickets = {t["id"]: t for t in json.loads((d / "tickets.json").read_text())}
-calls = [json.loads(l) for l in (d / "calls.jsonl").read_text().splitlines() if l.strip()]
+calls_path = Path(sys.argv[2]) if len(sys.argv) > 2 else d / "calls.jsonl"
+calls = [json.loads(l) for l in calls_path.read_text().splitlines() if l.strip()]
 
 comparable = [i for i in sorted(labels) if labels[i]["policyA"] == labels[i]["policyB"]]
 excluded = [i for i in sorted(labels) if i not in comparable]
