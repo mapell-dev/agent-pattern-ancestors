@@ -1,0 +1,48 @@
+Real model haiku via Claude Code CLI, 3 run(s) per ticket.
+Note: each CLI call carries Claude Code's own context, so this is close to, not the same as, a plain API call.
+
+I was charged twice for my March invoice.
+  expected Billing / Billing
+  shape 1: Billing,Billing,Billing / Billing,Billing,Billing
+  shape 2: Billing,Billing,Billing / Billing,Billing,Billing
+Can I pay by bank transfer instead of card?
+  expected Billing / Billing
+  shape 1: Billing,Billing,Billing / Billing,Billing,Billing
+  shape 2: Billing,Billing,Billing / Billing,Billing,Billing
+The export to CSV fails with error 500.
+  expected Technical / Technical
+  shape 1: Technical,Technical,Technical / Technical,Technical,Technical
+  shape 2: Technical,Technical,Technical / Technical,Technical,Technical
+The mobile app crashes when I open settings.
+  expected Technical / Technical
+  shape 1: Technical,Technical,Technical / Technical,Technical,Technical
+  shape 2: Technical,Technical,Technical / Technical,Technical,Technical
+Please change the email address on my profile.
+  expected Account / Account
+  shape 1: Account,Account,Account / Account,Account,Account
+  shape 2: Account,Account,Account / Account,Account,Account
+How do I add a second user to my workspace?
+  expected Account / Account
+  shape 1: Account,Account,Account / Account,Account,Account
+  shape 2: Account,Account,Account / Account,Account,Account
+Do you have an office in Valencia?
+  expected Other / Other
+  shape 1: Other,Other,Other / Other,Other,Other
+  shape 2: Other,Other,Other / Other,Other,Other
+I cancelled last week, where is my money back?
+  expected Billing / Refunds
+  shape 1: Billing,Billing,Billing / Refunds,Billing,Refunds
+  shape 2: Billing,Billing,Billing / Refunds,Refunds,Refunds
+Your outage cost us a day, we want a refund for October.
+  expected Billing / Refunds
+  shape 1: Billing,Billing,Billing / Refunds,Refunds,Billing
+  shape 2: Billing,Billing,Billing / Refunds,Refunds,Refunds
+I need a refund for a duplicate order.
+  expected Billing / Refunds
+  shape 1: Billing,Billing,Billing / Refunds,Refunds,Refunds
+  shape 2: Billing,Billing,Billing / Refunds,Refunds,Refunds
+asdf ??? help
+  expected Other / Other
+  shape 1: Other,Other,Other / Other,Other,Other
+  shape 2: Other,Other,Other / Other,Other,Other
+run_exit=0

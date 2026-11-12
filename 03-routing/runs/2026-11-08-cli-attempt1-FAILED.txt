@@ -1,0 +1,11 @@
+Real model haiku via Claude Code CLI, 3 run(s) per ticket.
+Note: each CLI call carries Claude Code's own context, so this is close to, not the same as, a plain API call.
+
+Unhandled exception. System.InvalidOperationException: claude -p exited 1: Error: --json-schema is not a valid JSON Schema: no schema with key or ref "https://json-schema.org/draft/2020-12/schema"
+
+   at Shared.ClaudeCliChatClient.GetResponseAsync(IEnumerable`1 messages, ChatOptions options, CancellationToken cancellationToken) in ~/workspace/agent-pattern-ancestors/shared/Shared/ClaudeCliChatClient.cs:line 43
+   at Microsoft.Extensions.AI.ChatClientStructuredOutputExtensions.GetResponseAsync[T](IChatClient chatClient, IEnumerable`1 messages, JsonSerializerOptions serializerOptions, ChatOptions options, Nullable`1 useJsonSchemaResponseFormat, CancellationToken cancellationToken)
+   at Routing.Routers.ModelWritesTheField[TTeam](IChatClient model, String ticket, TTeam fallback) in ~/workspace/agent-pattern-ancestors/03-routing/Routing/Routers.cs:line 41
+   at Program.<Main>$(String[] args) in ~/workspace/agent-pattern-ancestors/03-routing/Routing/Program.cs:line 70
+   at Program.<Main>(String[] args)
+run_exit=134

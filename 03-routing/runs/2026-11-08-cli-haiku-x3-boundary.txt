@@ -1,0 +1,102 @@
+Real model haiku via Claude Code CLI, 3 run(s) per ticket.
+Note: each CLI call carries Claude Code's own context, so this is close to, not the same as, a plain API call.
+
+I was charged twice for my March invoice.
+  expected Billing / Billing
+  shape 1: Billing,Billing,Billing / Billing,Billing,Billing
+  shape 2: Billing,Billing,Billing / Billing,Billing,Billing
+Can I pay by bank transfer instead of card?
+  expected Billing / Billing
+  shape 1: Billing,Billing,Billing / Billing,Billing,Billing
+  shape 2: Billing,Billing,Billing / Billing,Billing,Billing
+The export to CSV fails with error 500.
+  expected Technical / Technical
+  shape 1: Technical,Technical,Technical / Technical,Technical,Technical
+  shape 2: Technical,Technical,Technical / Technical,Technical,Technical
+The mobile app crashes when I open settings.
+  expected Technical / Technical
+  shape 1: Technical,Technical,Technical / Technical,Technical,Technical
+  shape 2: Technical,Technical,Technical / Technical,Technical,Technical
+Please change the email address on my profile.
+  expected Account / Account
+  shape 1: Account,Account,Account / Account,Account,Account
+  shape 2: Account,Account,Account / Account,Account,Account
+How do I add a second user to my workspace?
+  expected Account / Account
+  shape 1: Account,Account,Account / Account,Account,Account
+  shape 2: Account,Account,Account / Account,Account,Account
+Do you have an office in Valencia?
+  expected Other / Other
+  shape 1: Other,Other,Other / Other,Other,Other
+  shape 2: Other,Other,Other / Other,Other,Other
+I cancelled last week, where is my money back?
+  expected Billing / Refunds
+  shape 1: Billing,Billing,Billing / Refunds,Refunds,Refunds
+  shape 2: Billing,Billing,Billing / Refunds,Refunds,Refunds
+Your outage cost us a day, we want a refund for October.
+  expected Billing / Refunds
+  shape 1: Billing,Billing,Billing / Refunds,Refunds,Refunds
+  shape 2: Billing,Billing,Billing / Refunds,Refunds,Refunds
+I need a refund for a duplicate order.
+  expected Billing / Refunds
+  shape 1: Billing,Billing,Billing / Refunds,Refunds,Refunds
+  shape 2: Billing,Billing,Billing / Refunds,Refunds,Refunds
+asdf ??? help
+  expected Other / Other
+  shape 1: Other,Other,Other / Other,Other,Other
+  shape 2: Other,Other,Other / Other,Other,Other
+I can't log in since your last update; the login page shows error 403.
+  expected Account / Account
+  shape 1: Account,Account,Account / Account,Account,Account
+  shape 2: Account,Account,Account / Account,Account,Account
+Downloading an invoice PDF gives me a blank page.
+  expected Technical / Technical
+  shape 1: Technical,Technical,Billing / Technical,Billing,Technical  MOVED
+  shape 2: Billing,Technical,Billing / Technical,Billing,Billing  MOVED
+My card was declined but the money still left my bank account.
+  expected Billing / Billing
+  shape 1: Billing,Billing,Billing / Billing,Billing,Billing
+  shape 2: Billing,Billing,Billing / Billing,Billing,Billing
+Please remove my colleague's access and stop charging us for her seat.
+  expected Account / Account
+  shape 1: Account,Account,Account / Account,Account,Account
+  shape 2: Billing,Account,Account / Account,Account,Account  MOVED
+Our API rate limit is too low for our plan; can we upgrade?
+  expected Billing / Billing
+  shape 1: Billing,Billing,Billing / Billing,Billing,Billing
+  shape 2: Billing,Billing,Billing / Billing,Billing,Billing
+You charged us after we cancelled, and we want that money back.
+  expected Billing / Refunds
+  shape 1: Billing,Billing,Billing / Refunds,Refunds,Refunds
+  shape 2: Billing,Billing,Billing / Refunds,Refunds,Refunds
+Our SSO integration stopped working after we renamed the workspace.
+  expected Technical / Technical
+  shape 1: Account,Account,Account / Technical,Account,Account  MOVED
+  shape 2: Account,Technical,Account / Technical,Account,Account  MOVED
+Can you send our auditor copies of last year's invoices?
+  expected Billing / Billing
+  shape 1: Billing,Billing,Billing / Billing,Billing,Billing
+  shape 2: Billing,Billing,Billing / Billing,Billing,Billing
+Is our data stored in the EU? Legal needs to know before we pay the next invoice.
+  expected Other / Other
+  shape 1: Other,Other,Billing / Account,Other,Other  MOVED
+  shape 2: Account,Other,Other / Other,Other,Other  MOVED
+The app crashed during checkout and charged me twice.
+  expected Technical / Technical
+  shape 1: Technical,Billing,Technical / Refunds,Billing,Technical  MOVED
+  shape 2: Technical,Technical,Technical / Technical,Technical,Technical
+I deleted my account by mistake. Can you restore it with all its projects?
+  expected Account / Account
+  shape 1: Account,Account,Account / Account,Account,Account
+  shape 2: Account,Account,Account / Account,Account,Account
+Your outage last week broke our exports; please credit our account for those days.
+  expected Billing / Refunds
+  shape 1: Billing,Billing,Billing / Refunds,Refunds,Refunds
+  shape 2: Billing,Billing,Billing / Refunds,Refunds,Refunds
+
+Summary                      right (clear)  right (boundary)  moved  varied  crashes
+shape 1, three teams          33/33          30/36                4       3        0
+shape 1, with Refunds         33/33          30/36                4       4        0
+shape 2, three teams          33/33          30/36                4       4        0
+shape 2, with Refunds         33/33          32/36                4       2        0
+run_exit=0

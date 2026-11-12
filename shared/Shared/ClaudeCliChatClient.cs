@@ -9,7 +9,9 @@ namespace Shared;
 /// An <see cref="IChatClient"/> that runs the Claude Code CLI (<c>claude -p</c>) on your Claude subscription,
 /// so the demos can call a real model without an API key.
 /// Not the same as a plain API call: Claude Code adds its own context to every request
-/// (about 43,000 tokens in our check), even with the system prompt replaced and every tool turned off.
+/// even with the system prompt replaced and every tool turned off: about 43,000 tokens in a 2026-11-08 check, about 900
+/// on 2026-11-11 (CLI 2.1.321), and it includes a per-session path that differs on every call, so two "identical"
+/// calls are not byte-identical model inputs.
 /// </summary>
 public sealed class ClaudeCliChatClient(string model = "haiku") : IChatClient
 {

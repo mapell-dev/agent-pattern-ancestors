@@ -1,0 +1,62 @@
+Real model sonnet via Claude Code CLI, 5 run(s) per ticket, 12 tickets (boundary), policy original:
+- Billing: invoices, charges, payment methods, plans and prices
+- Refunds: any request to get money back or to be credited, including after a cancellation or an outage
+- Technical: errors, crashes, bugs, performance, integrations
+- Account: profile, login, users and their access, workspace settings, deleting or restoring an account
+- Other: anything no team above owns
+Note: each CLI call carries Claude Code's own context, so this is close to, not the same as, a plain API call.
+
+I can't log in since your last update; the login page shows error 403.
+  expected Account / Account
+  shape 1: Technical,Technical,Technical,Technical,Technical / Technical,Technical,Technical,Technical,Technical
+  shape 2: Technical,Technical,Technical,Technical,Technical / Technical,Technical,Technical,Technical,Technical
+Downloading an invoice PDF gives me a blank page.
+  expected Technical / Technical
+  shape 1: Technical,Technical,Technical,Technical,Technical / Technical,Technical,Technical,Technical,Technical
+  shape 2: Technical,Technical,Technical,Technical,Technical / Technical,Technical,Technical,Technical,Technical
+My card was declined but the money still left my bank account.
+  expected Billing / Billing
+  shape 1: Billing,Billing,Billing,Billing,Billing / Billing,Billing,Billing,Billing,Billing
+  shape 2: Billing,Billing,Billing,Billing,Billing / Billing,Billing,Billing,Billing,Billing
+Please remove my colleague's access and stop charging us for her seat.
+  expected Account / Account
+  shape 1: Account,Account,Account,Account,Account / Account,Account,Account,Account,Account
+  shape 2: Account,Account,Account,Account,Account / Account,Account,Account,Account,Account
+Our API rate limit is too low for our plan; can we upgrade?
+  expected Billing / Billing
+  shape 1: Billing,Billing,Billing,Billing,Billing / Billing,Billing,Billing,Billing,Billing
+  shape 2: Billing,Billing,Billing,Billing,Billing / Billing,Billing,Billing,Billing,Billing
+You charged us after we cancelled, and we want that money back.
+  expected Billing / Refunds
+  shape 1: Billing,Billing,Billing,Billing,Billing / Refunds,Refunds,Refunds,Refunds,Refunds
+  shape 2: Billing,Billing,Billing,Billing,Billing / Refunds,Refunds,Refunds,Billing,Refunds  varies between identical runs
+Our SSO integration stopped working after we renamed the workspace.
+  expected Technical / Technical
+  shape 1: Technical,Technical,Technical,Technical,Technical / Technical,Technical,Technical,Technical,Technical
+  shape 2: Technical,Technical,Technical,Technical,Technical / Technical,Technical,Technical,Technical,Technical
+Can you send our auditor copies of last year's invoices?
+  expected Billing / Billing
+  shape 1: Billing,Billing,Billing,Billing,Billing / Billing,Billing,Billing,Billing,Billing
+  shape 2: Billing,Billing,Billing,Billing,Billing / Billing,Billing,Billing,Billing,Billing
+Is our data stored in the EU? Legal needs to know before we pay the next invoice.
+  expected Other / Other
+  shape 1: Other,Other,Other,Other,Other / Other,Other,Other,Other,Other
+  shape 2: Other,Other,Other,Other,Other / Other,Other,Other,Other,Other
+The app crashed during checkout and charged me twice.
+  expected Technical / Technical
+  shape 1: Technical,Technical,Technical,Technical,Technical / Technical,Technical,Technical,Technical,Technical
+  shape 2: Technical,Technical,Technical,Technical,Technical / Technical,Technical,Technical,Technical,Technical
+I deleted my account by mistake. Can you restore it with all its projects?
+  expected Account / Account
+  shape 1: Account,Account,Account,Account,Account / Account,Account,Account,Account,Account
+  shape 2: Account,Account,Account,Account,Account / Account,Account,Account,Account,Account
+Your outage last week broke our exports; please credit our account for those days.
+  expected Billing / Refunds
+  shape 1: Technical,Billing,Technical,Billing,Billing / Refunds,Technical,Refunds,Refunds,Refunds  varies between identical runs
+  shape 2: Billing,Technical,Technical,Technical,Technical / Technical,Technical,Refunds,Refunds,Refunds  varies between identical runs
+
+Summary                      right (clear)  right (boundary)  pulled  varied  crashes
+shape 1, three teams           0/0           53/60                 0       1        0
+shape 1, with Refunds          0/0           54/60                 0       1        0
+shape 2, three teams           0/0           51/60                 0       1        0
+shape 2, with Refunds          0/0           52/60                 0       2        0
