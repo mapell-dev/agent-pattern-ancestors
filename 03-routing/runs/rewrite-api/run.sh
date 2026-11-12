@@ -1,5 +1,5 @@
 #!/bin/sh
-# Isolation run (runs/REWRITE-API-PLAN.md). Run from the demo repo root, in a shell where you set ANTHROPIC_API_KEY.
+# Rewrite through the plain API (runs/REWRITE-API-PLAN.md). Run from the demo repo root, in a shell where you set ANTHROPIC_API_KEY.
 set -u
 cd "$(git rev-parse --show-toplevel)" || exit 1
 [ -n "${ANTHROPIC_API_KEY:-}" ] || { echo "ANTHROPIC_API_KEY is not set in this shell." >&2; exit 1; }
