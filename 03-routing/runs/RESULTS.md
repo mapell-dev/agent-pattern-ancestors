@@ -118,3 +118,7 @@ review triage).
 ## Run 2026-11-11: isolation, plain API (`isolation/`)
 
 Pre-registered in `ISOLATION-PLAN.md` (`39aa591`). Plain API via the C# SDK, `claude-haiku-5-5` pinned, original descriptions, the 12 boundary tickets, 5 runs per configuration, 240 calls. Right: 58, 53, 55, 55 = **221/240**. Tickets that varied: 1, 1, 0, 0 (one distinct ticket, the invoice PDF, shape 1 only). 15 of 19 misses repeated the same wrong route. SSO 20/20 right (12 misses through the CLI the day before). **Prediction refuted**; see `isolation/RESULT.md`.
+
+## Run 2026-11-12: rewritten descriptions, plain API (`rewrite-api/`)
+
+Pre-registered in `REWRITE-API-PLAN.md` (`8565603`). Same design as the isolation run with `ROUTING_POLICY=disjoint`. Right: 60, 60, 60, 60 = **240/240**; no ticket missed, no ticket varied. **Prediction confirmed** (more than 221). On the rewrite's own tuned tickets; held-out tickets not run through the API. See `rewrite-api/RESULT.md`.
