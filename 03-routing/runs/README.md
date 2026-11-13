@@ -9,6 +9,9 @@ Every run behind the article "Your LLM router is a pattern from 2003, minus one 
 | `2026-11-08-cli-haiku-x3-boundary.*` | run 2: written policy, 23 tickets, 276 calls |
 | `2026-11-10-*` | rewritten descriptions, same-day control, Sonnet: 5 runs per boundary ticket, 720 calls, plus the 44-call clear-ticket check |
 | `HELDOUT-PLAN.md`, `heldout/` | held-out test: plan and prediction committed first, 12 new tickets, blind labels, 240 calls, score, keyword baseline |
+| `ISOLATION-PLAN.md`, `isolation/` | the 12 boundary tickets through the plain API (C# SDK, `claude-haiku-5-5`), byte-identical input: plan and prediction committed first, 240 calls, result (221 of 240 right; 1 of 12 tickets varied, prediction refuted) |
+| `REWRITE-API-PLAN.md`, `rewrite-api/` | the rewritten descriptions on the same 12 tickets through the plain API: plan and prediction committed first, 240 calls, result (240 of 240, prediction confirmed) |
+| `HELDOUT-API-PLAN.md`, `heldout-api/` | the held-out tickets through the plain API, same order as the CLI run: plan and prediction committed first, 240 calls, score and result (tickets with a miss 7 to 2, misses 45 to 11, prediction confirmed) |
 | `LABELS.md`, `RESULTS.md` | labels and their provenance; results recomputed by script from the raw answers |
 | `transcripts/` | the blind labeler (2026-11-08), the held-out ticket writer, and the held-out blind labeler: prompt and full answer |
 
