@@ -122,3 +122,17 @@ Pre-registered in `ISOLATION-PLAN.md` (`39aa591`). Plain API via the C# SDK, `cl
 ## Run 2026-11-12: rewritten descriptions, plain API (`rewrite-api/`)
 
 Pre-registered in `REWRITE-API-PLAN.md` (`8565603`). Same design as the isolation run with `ROUTING_POLICY=disjoint`. Right: 60, 60, 60, 60 = **240/240**; no ticket missed, no ticket varied. **Prediction confirmed** (more than 221). On the rewrite's own tuned tickets; held-out tickets not run through the API. See `rewrite-api/RESULT.md`.
+
+## Derived numbers in the article
+
+Numbers the article states that no single run file holds, with their derivation from the files above. Added on release day, 2026-11-27.
+
+- **About 2,000 routing calls, and 1,000 for the first shape.** Every run with the written policy: 276 (2026-11-08 boundary) + 44 (2026-11-10 clear, rewritten) + 720 (2026-11-10, three arms of 240) + 240 (`isolation/`) + 240 (`rewrite-api/`) + 240 (`heldout/`) + 240 (`heldout-api/`) = 2,000. Each run splits its calls evenly between the shapes, so shape 1 got 1,000, and none of its answers named a team outside the set. Run 1 (132 calls, no written policy) is not in either number.
+- **65% (like for like).** The CLI held-out run used three teams only. On the 12 tuned tickets, CLI, three teams only (2026-11-10 Haiku): misses 15 + 8 = 23 with the original descriptions, 5 + 3 = 8 with the rewrite, a drop of 65%. On the new tickets (`heldout/SCORE.txt`): 54 to 14, 74%. Recomputed after the run; the plan's 75% threshold came from all four configurations (36 to 9).
+- **The CLI held-out prediction held by a single answer.** The plan (`HELDOUT-PLAN.md`) needed a drop under 75%. 54 to 14 misses is 74.1%; 13 misses would have been 75.9%.
+- **4 of 40 to 38 of 40 (CLI), 9 of 40 to 40 of 40 (plain API).** The four tickets on borders the rewrite names (h01, h03, h08, h10), ten answers each. CLI: 0 + 3 + 0 + 1 = 4, then 10 + 9 + 9 + 10 = 38 (`heldout/SCORE.txt`). Plain API: 1 + 4 + 2 + 2 = 9, then 40 (`heldout-api/SCORE.txt`).
+- **The other seven: misses 18 to 12 (CLI).** h02, h04, h05, h06, h09, h11, h12. CLI original: 0 + 3 + 0 + 10 + 4 + 1 + 0 = 18; rewritten: 2 + 0 + 0 + 10 + 0 + 0 + 0 = 12. h02 is the one that got worse, 10 right to 8. Through the plain API: 14 to 11 (`heldout-api/RESULT.md`); four of the seven (h05, h09, h11, h12) were right on all ten calls with the original descriptions.
+- **Keyword router: 5 of 11.** `heldout/keyword-baseline.txt` against the labels in `heldout/SCORE.txt`, h07 excluded: right on h04, h06, h09, h11, h12.
+- **The original descriptions' majority answer: 6 of 11 on either path.** The most frequent of a ticket's ten answers (both shapes) with the original descriptions, against its label. Right on h02, h04, h05, h09, h11, h12 through the CLI, and on the same six through the plain API.
+- **Seven varied tickets, all soft.** On byte-identical input (plain API, original descriptions): 1 of the 12 tuned tickets varied (the invoice PDF, `isolation/RESULT.md`) and 6 of the 11 new ones (h01, h02, h03, h04, h08, h10, `heldout-api/RESULT.md`). All seven carry soft labels (`LABELS.md`, `heldout/SCORE.txt`).
+- **CLI variation on firm labels.** In the 2026-11-08 boundary run, "The app crashed during checkout and charged me twice." (ticket 10, firm) varied in shape 1 under both team sets, and "Please remove my colleague's access and stop charging us for her seat." (firm) varied in shape 2 with three teams.

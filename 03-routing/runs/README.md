@@ -1,6 +1,6 @@
 # Routing runs
 
-Every run behind the article "Your LLM router is a pattern from 2003, minus one promise", failures included.
+Every run behind the article "Your LLM router is a pattern from 2003", failures included.
 
 | Files | What |
 |---|---|
