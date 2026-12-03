@@ -5,8 +5,8 @@ using Shared;
 namespace Fanout.Tests;
 
 // One test for each seam a fake chat client can show (1 and 3; it can't write a file), one for a part
-// that doesn't parse, and two for the vote, on the scripted fake model. They show what each merge does with
-// such answers, not how often a real model gives them.
+// that doesn't parse, one for a part that throws, and two for the vote, on the scripted fake model. They
+// show what each merge does with such answers, not how often a real model gives them.
 public class FanoutTests
 {
     static readonly string[] Parts = ["licences", "new models"];
@@ -33,7 +33,20 @@ public class FanoutTests
         var reports = await Sectioning.FanOutAsync(model, "Survey.", Parts);
 
         Assert.Single(Sectioning.Concatenate(reports));
-        Assert.Equal(["licences"], Sectioning.Aggregate(Parts, reports).MissingParts);
+        Assert.Equal(["licences: did not parse"], Sectioning.Aggregate(Parts, reports).MissingParts);
+    }
+
+    [Fact]
+    public async Task A_part_that_throws_is_reported_missing_with_its_reason_and_the_other_part_still_counts()
+    {
+        var model = new ScriptedChatClient(prompt => prompt.Contains("Your part: licences")
+            ? throw new HttpRequestException("429 Too Many Requests")
+            : """{"findings":[{"item":"m","claim":"MIT","verified":true}],"forOtherParts":[]}""");
+        var reports = await Sectioning.FanOutAsync(model, "Survey.", Parts);
+
+        var merged = Sectioning.Aggregate(Parts, reports);
+        Assert.Equal(["licences: 429 Too Many Requests"], merged.MissingParts);
+        Assert.Single(merged.Findings);
     }
 
     [Fact]

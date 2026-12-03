@@ -41,7 +41,7 @@ the majority.
 
 ```bash
 dotnet run --project 04-parallelization/Fanout     # scripted model: both merges on the same answers
-dotnet test 04-parallelization/Fanout.Tests        # one test per seam
+dotnet test 04-parallelization/Fanout.Tests        # seams 1 and 3, a part that does not parse, a part that throws, two votes
 ```
 
 The real-model part is the review run in `04-parallelization/runs/review/`: 32 C# methods with planted
