@@ -14,6 +14,7 @@ copied into this folder before the first call.
 | `transport.jsonl` | HTTP attempts that failed or were retried by the SDK (429, 5xx), apart from the answers |
 | `score.py` | the scoring, fixed before the run; writes `results.json` and `RESULTS.md` |
 | `test_score.py` | the dry run: 12 synthetic answer sets with hand-worked outcomes |
+| `derived.py`, `DERIVED.md` | figures derived after the run, outside the frozen plan: cost at list prices and every wrong call with its kind and reason |
 
 From the repository root:
 
@@ -22,6 +23,7 @@ dotnet run --project 04-parallelization/Runner -- selftest
 dotnet run --project 04-parallelization/Runner -- run --dry
 dotnet run --project 04-parallelization/Runner -- run --parallel 4
 python3 04-parallelization/runs/review/score.py
+python3 04-parallelization/runs/review/derived.py
 ```
 
 `run` needs `ANTHROPIC_API_KEY` in the environment and can be stopped and restarted: it never
