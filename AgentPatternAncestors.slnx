@@ -4,6 +4,8 @@
     <Project Path="03-routing/Routing/Routing.csproj" />
   </Folder>
   <Folder Name="/04-parallelization/">
+    <Project Path="04-parallelization/Fanout.Tests/Fanout.Tests.csproj" />
+    <Project Path="04-parallelization/Fanout/Fanout.csproj" />
     <Project Path="04-parallelization/ReviewSet.Tests/ReviewSet.Tests.csproj" />
     <Project Path="04-parallelization/ReviewSet/ReviewSet.csproj" />
     <Project Path="04-parallelization/Runner/Runner.csproj" />

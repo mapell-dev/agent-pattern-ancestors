@@ -31,6 +31,22 @@ ANTHROPIC_API_KEY=... dotnet run --project 03-routing/Routing -- --real 3   # re
 The real-model run also adds a fourth team (Refunds) and marks every ticket whose right answer did not
 change but whose route did. Set `ROUTING_MODEL` to change the model (default `claude-haiku-5-5`).
 
+## 04-parallelization
+
+Parallelization is POSA's Master-Slave (1996) for voting, and EIP's Splitter and Aggregator (2003) for
+sectioning. `Fanout/` fans one task out to parts with `Task.WhenAll` and merges the answers two ways:
+by concatenation, and by an aggregator that decides which answers belong together, when the set is
+complete, and how to combine them. `Voting.MajorityAsync` asks several reviewers one question and takes
+the majority.
+
+```bash
+dotnet run --project 04-parallelization/Fanout     # scripted model: both merges on the same answers
+dotnet test 04-parallelization/Fanout.Tests        # one test per seam
+```
+
+The real-model part is the review run in `04-parallelization/runs/review/`: 32 C# methods with planted
+bugs proven by tests, three models, 800 calls, with its plan, records and scoring (its own README).
+
 ## License
 
 MIT
