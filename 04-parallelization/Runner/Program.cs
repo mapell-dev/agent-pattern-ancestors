@@ -132,6 +132,13 @@ async Task<int> Run(int parallel, int limit, bool dry)
         return 0;
     }
 
+    // The SDK sends no key header when the variable is unset, and every call fails with 401 (2026-12-03).
+    if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY")))
+    {
+        Console.Error.WriteLine("ANTHROPIC_API_KEY is not set in this shell. No call was made.");
+        return 2;
+    }
+
     var currentCall = new AsyncLocal<string?>();
     var fileLock = new object();
     var client = new AnthropicClient
@@ -148,8 +155,14 @@ async Task<int> Run(int parallel, int limit, bool dry)
     };
 
     int done = 0;
+    using var authFailed = new CancellationTokenSource();
     await Parallel.ForEachAsync(pending, new ParallelOptions { MaxDegreeOfParallelism = parallel }, async (call, ct) =>
     {
+        if (authFailed.IsCancellationRequested)
+        {
+            return;  // a rejected key fails every call: stop issuing them, leave the rest pending
+        }
+
         currentCall.Value = call.Id;
         var started = DateTimeOffset.UtcNow;
         object record;
@@ -185,6 +198,11 @@ async Task<int> Run(int parallel, int limit, bool dry)
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
+            if (e is Anthropic.Exceptions.AnthropicUnauthorizedException)
+            {
+                authFailed.Cancel();
+            }
+
             record = new
             {
                 id = call.Id,
@@ -212,8 +230,15 @@ async Task<int> Run(int parallel, int limit, bool dry)
         }
     });
 
-    int errors = File.ReadAllLines(callsPath).Count(l => JsonNode.Parse(l)!["response"] is null);
-    Console.WriteLine($"Done. Records without a response (re-run to retry them): {errors}.");
+    var answeredNow = File.ReadAllLines(callsPath).Select(l => JsonNode.Parse(l)!).Where(n => n["response"] is not null).Select(n => (string)n["id"]!).ToHashSet();
+    int open = plan.Count(c => !answeredNow.Contains(c.Id));
+    if (authFailed.IsCancellationRequested)
+    {
+        Console.Error.WriteLine("Stopped: the API rejected the key (401). Check ANTHROPIC_API_KEY and run again.");
+        return 3;
+    }
+
+    Console.WriteLine($"Done. Planned calls without a response (re-run to retry them): {open} of {plan.Count}.");
     return 0;
 }
 
@@ -250,6 +275,17 @@ async Task<int> SelfTest()
         ("parsed thinking_tokens", message.Usage.OutputTokensDetails?.ThinkingTokens == 15),
         ("parsed model", message.Model.Raw() == "claude-haiku-5-5-test"),
     };
+    var unauthorized = new AnthropicClient
+    {
+        ApiKey = "selftest-not-a-key",
+        MaxRetries = 0,
+        Handlers = [new Capture(
+        """{"type":"error","error":{"type":"authentication_error","message":"x-api-key header is required"}}""", System.Net.HttpStatusCode.Unauthorized)]
+    };
+    Exception? caught = null;
+    try { await unauthorized.Messages.Create(Build(new Call("selftest-401", 0, "B", Haiku, "P0", methods[0].Id, 1))); }
+    catch (Exception e) { caught = e; }
+    checks = [.. checks, ("401 is AnthropicUnauthorizedException", caught is Anthropic.Exceptions.AnthropicUnauthorizedException)];
     foreach (var (name, ok) in checks)
     {
         Console.WriteLine($"{(ok ? "PASS" : "FAIL")} {name}");
@@ -282,14 +318,14 @@ static string UserText(string method)
 internal sealed record Call(string Id, int Order, string Arm, string Model, string Prompt, string Method, int Slot);
 
 /// <summary>Self-test only: records the request body and answers with a canned response, no network.</summary>
-internal sealed class Capture(string response) : DelegatingHandler
+internal sealed class Capture(string response, System.Net.HttpStatusCode status = System.Net.HttpStatusCode.OK) : DelegatingHandler
 {
     public string? Body { get; private set; }
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         Body = await request.Content!.ReadAsStringAsync(cancellationToken);
-        return new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+        return new HttpResponseMessage(status)
         {
             Content = new StringContent(response, Encoding.UTF8, "application/json"),
         };
