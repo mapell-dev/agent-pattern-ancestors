@@ -31,3 +31,15 @@ tokens), Sonnet 5.5 $2/$10, Opus 5.5 $4/$20; live pricing page, 2026-12-03. No c
 By kind: BUG at a line outside the span: 4; false alarm (BUG on a clean method): 2; non-answer (max_tokens): 2.
 Verdict-only scoring counts a BUG on a bug method right whatever its line. Whether a reason
 names the planted defect is read by hand from the column above, an observation, not scored.
+
+## Span rule: plan wording and code
+
+PLAN.md (Ground truth, v3.3) and `set/manifest.py`'s docstring say a fix that *only* inserts lines
+counts the shown lines on either side of the insertion (not blank lines or lone braces). The code
+applies that to every insertion, also in a fix that changes or removes other lines. Found after the
+run, while checking the article's definition of the span. Lines in a span only through that reading,
+and the answered `BUG` calls on them:
+
+- M02: line(s) [15], 0 call(s)
+
+Calls whose score depends on the difference: 0. No result changes.
