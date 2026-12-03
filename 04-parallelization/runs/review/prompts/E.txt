@@ -1,0 +1,1 @@
+Before the verdict, fill the evidence field with the evidence behind your answer: the contract clauses and the concrete inputs you checked, and what the method returns or throws for each. Keep it short.

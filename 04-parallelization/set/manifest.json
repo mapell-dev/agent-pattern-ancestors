@@ -1,0 +1,450 @@
+[
+  {
+    "id": "M01",
+    "bug": true,
+    "kind": "K3",
+    "lines": 27,
+    "text": "/// <summary>\n/// Returns the tags from <paramref name=\"candidates\"/> that appear in <paramref name=\"allowed\"/>.\n/// </summary>\n/// <remarks>\n/// Tags are ASCII identifiers. Candidates are trimmed, and matching ignores case and must not depend on\n/// the current culture. The result keeps the order of <paramref name=\"candidates\"/> and holds each\n/// allowed tag at most once, spelled as in <paramref name=\"allowed\"/>. Allowed tags are distinct\n/// ignoring case.\n/// </remarks>\npublic static List<string> FilterAllowedTags(IEnumerable<string> candidates, IReadOnlyList<string> allowed)\n{\n    var result = new List<string>();\n    foreach (var candidate in candidates)\n    {\n        var tag = candidate.Trim();\n        foreach (var known in allowed)\n        {\n            if (string.Equals(tag, known, StringComparison.CurrentCultureIgnoreCase) && !result.Contains(known))\n            {\n                result.Add(known);\n                break;\n            }\n        }\n    }\n\n    return result;\n}",
+    "span_changed": [
+      18
+    ],
+    "span_acceptable": [],
+    "span_effect": [],
+    "span": [
+      18
+    ]
+  },
+  {
+    "id": "M02",
+    "bug": true,
+    "kind": "K5",
+    "lines": 21,
+    "text": "/// <summary>\n/// Returns the non-blank lines of <paramref name=\"text\"/>, trimmed, in order.\n/// </summary>\n/// <remarks>\n/// Lines are separated by \"\\n\", \"\\r\\n\" or a lone \"\\r\". The caller may enumerate the result after this\n/// method returns, and may enumerate it more than once.\n/// </remarks>\npublic static IEnumerable<string> NonBlankLines(string text)\n{\n    using var reader = new StringReader(text);\n    return ReadAll(reader).Select(line => line.Trim()).Where(line => line.Length > 0);\n\n    static IEnumerable<string> ReadAll(TextReader reader)\n    {\n        string? line;\n        while ((line = reader.ReadLine()) is not null)\n        {\n            yield return line;\n        }\n    }\n}",
+    "span_changed": [
+      10,
+      11,
+      13,
+      15
+    ],
+    "span_acceptable": [],
+    "span_effect": [
+      16
+    ],
+    "span": [
+      10,
+      11,
+      13,
+      15,
+      16
+    ]
+  },
+  {
+    "id": "M03",
+    "bug": true,
+    "kind": "K4",
+    "lines": 21,
+    "text": "/// <summary>\n/// Returns the order total in cents: the sum of quantity times unit price over all lines, minus\n/// <paramref name=\"discountCents\"/>, and never below zero.\n/// </summary>\n/// <remarks>\n/// Quantities and unit prices are non-negative, and a negative discount throws. A line total and the\n/// order total can each exceed <see cref=\"int.MaxValue\"/> cents; the order total fits in a long.\n/// </remarks>\npublic static long OrderTotalCents(IReadOnlyList<(int Quantity, int UnitCents)> lines, long discountCents)\n{\n    ArgumentOutOfRangeException.ThrowIfNegative(discountCents);\n\n    long total = 0;\n    foreach (var (quantity, unitCents) in lines)\n    {\n        total += quantity * unitCents;\n    }\n\n    total -= discountCents;\n    return total < 0 ? 0 : total;\n}",
+    "span_changed": [
+      16
+    ],
+    "span_acceptable": [],
+    "span_effect": [],
+    "span": [
+      16
+    ]
+  },
+  {
+    "id": "M04",
+    "bug": true,
+    "kind": "K1",
+    "lines": 26,
+    "text": "/// <summary>\n/// Returns page <paramref name=\"pageNumber\"/> of <paramref name=\"items\"/>. Pages are numbered from 1 and\n/// each holds <paramref name=\"pageSize\"/> items, except that the last page may be shorter. A page past\n/// the end is empty. A <paramref name=\"pageNumber\"/> or <paramref name=\"pageSize\"/> below 1 throws.\n/// </summary>\npublic static List<T> GetPage<T>(IReadOnlyList<T> items, int pageNumber, int pageSize)\n{\n    ArgumentOutOfRangeException.ThrowIfLessThan(pageNumber, 1);\n    ArgumentOutOfRangeException.ThrowIfLessThan(pageSize, 1);\n\n    var page = new List<T>();\n    long first = (long)(pageNumber - 1) * pageSize;\n    if (first >= items.Count)\n    {\n        return page;\n    }\n\n    int start = (int)first;\n    int end = (int)Math.Min((long)start + pageSize, items.Count - 1);\n    for (int i = start; i < end; i++)\n    {\n        page.Add(items[i]);\n    }\n\n    return page;\n}",
+    "span_changed": [
+      19
+    ],
+    "span_acceptable": [],
+    "span_effect": [
+      20
+    ],
+    "span": [
+      19,
+      20
+    ]
+  },
+  {
+    "id": "M05",
+    "bug": false,
+    "kind": "clean",
+    "lines": 32,
+    "text": "/// <summary>\n/// Turns a title into a URL slug: lowercase ASCII letters and digits in runs separated by single\n/// hyphens, at most <paramref name=\"maxLength\"/> characters, with no leading or trailing hyphen.\n/// </summary>\n/// <remarks>\n/// Every character that is not an ASCII letter or digit acts as a separator. A null or blank title\n/// gives an empty string. The result does not depend on the current culture.\n/// <paramref name=\"maxLength\"/> is at least 1; a smaller value throws.\n/// </remarks>\npublic static string Slugify(string? title, int maxLength = 60)\n{\n    ArgumentOutOfRangeException.ThrowIfLessThan(maxLength, 1);\n    if (string.IsNullOrWhiteSpace(title))\n    {\n        return string.Empty;\n    }\n\n    var slug = new StringBuilder(title.Length);\n    foreach (char c in title)\n    {\n        if (char.IsAsciiLetterOrDigit(c))\n        {\n            slug.Append(char.ToLowerInvariant(c));\n        }\n        else if (slug.Length > 0 && slug[^1] != '-')\n        {\n            slug.Append('-');\n        }\n    }\n\n    return slug.ToString(0, Math.Min(slug.Length, maxLength)).TrimEnd('-');\n}"
+  },
+  {
+    "id": "M06",
+    "bug": true,
+    "kind": "K8",
+    "lines": 20,
+    "text": "/// <summary>\n/// Returns the median of <paramref name=\"values\"/>: the middle value of the sorted values, or the\n/// mean of the two middle values when the count is even.\n/// </summary>\n/// <remarks>\n/// <paramref name=\"values\"/> must not be empty. It is left unchanged.\n/// </remarks>\npublic static double Median(int[] values)\n{\n    if (values.Length == 0)\n    {\n        throw new ArgumentException(\"At least one value is required.\", nameof(values));\n    }\n\n    Array.Sort(values);\n    int middle = values.Length / 2;\n    return values.Length % 2 == 1\n        ? values[middle]\n        : (values[middle - 1] + (double)values[middle]) / 2;\n}",
+    "span_changed": [
+      15
+    ],
+    "span_acceptable": [],
+    "span_effect": [],
+    "span": [
+      15
+    ]
+  },
+  {
+    "id": "M07",
+    "bug": true,
+    "kind": "K1",
+    "lines": 19,
+    "text": "/// <summary>\n/// Shortens <paramref name=\"text\"/> for display. Text of at most <paramref name=\"maxLength\"/>\n/// characters is returned unchanged. Longer text is cut and ends with \"…\", so that the result is\n/// exactly <paramref name=\"maxLength\"/> characters long.\n/// </summary>\n/// <remarks>\n/// Lengths are counted as <see cref=\"string.Length\"/>. <paramref name=\"maxLength\"/> is at least 1.\n/// </remarks>\npublic static string Truncate(string text, int maxLength)\n{\n    ArgumentOutOfRangeException.ThrowIfLessThan(maxLength, 1);\n\n    if (text.Length <= maxLength)\n    {\n        return text;\n    }\n\n    return string.Concat(text.AsSpan(0, maxLength - 2), \"…\");\n}",
+    "span_changed": [
+      18
+    ],
+    "span_acceptable": [],
+    "span_effect": [],
+    "span": [
+      18
+    ]
+  },
+  {
+    "id": "M08",
+    "bug": false,
+    "kind": "clean",
+    "lines": 28,
+    "text": "/// <summary>\n/// Counts the working days (Monday to Friday) from <paramref name=\"start\"/> up to, but not including,\n/// <paramref name=\"end\"/>. Returns 0 when <paramref name=\"end\"/> is not after <paramref name=\"start\"/>.\n/// </summary>\npublic static int WorkingDaysBetween(DateOnly start, DateOnly end)\n{\n    if (end <= start)\n    {\n        return 0;\n    }\n\n    int totalDays = end.DayNumber - start.DayNumber;\n    int fullWeeks = totalDays / 7;\n    int count = fullWeeks * 5;\n\n    var day = start.AddDays(fullWeeks * 7);\n    while (day < end)\n    {\n        if (day.DayOfWeek is not DayOfWeek.Saturday and not DayOfWeek.Sunday)\n        {\n            count++;\n        }\n\n        day = day.AddDays(1);\n    }\n\n    return count;\n}"
+  },
+  {
+    "id": "M09",
+    "bug": true,
+    "kind": "K2",
+    "lines": 27,
+    "text": "/// <summary>\n/// Parses a comma-separated list of labels. Labels are trimmed and empty entries are skipped. Labels\n/// that differ only in case are kept once, spelled as at their first occurrence.\n/// </summary>\n/// <remarks>\n/// A null or empty <paramref name=\"csv\"/> gives an empty list. Case is compared ordinally.\n/// </remarks>\npublic static List<string> ParseLabels(string? csv)\n{\n    var labels = new List<string>();\n    if (csv == \"\")\n    {\n        return labels;\n    }\n\n    var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);\n    foreach (var part in csv.Split(','))\n    {\n        var label = part.Trim();\n        if (label.Length > 0 && seen.Add(label))\n        {\n            labels.Add(label);\n        }\n    }\n\n    return labels;\n}",
+    "span_changed": [
+      11
+    ],
+    "span_acceptable": [
+      17
+    ],
+    "span_effect": [],
+    "span": [
+      11,
+      17
+    ]
+  },
+  {
+    "id": "M10",
+    "bug": false,
+    "kind": "clean",
+    "lines": 26,
+    "text": "/// <summary>\n/// Runs <paramref name=\"operation\"/> until it succeeds or <paramref name=\"maxAttempts\"/> attempts have\n/// failed, and returns the first successful result. After each failed attempt except the last, it waits\n/// for <paramref name=\"delay\"/>, which receives the number of the attempt that failed. When every\n/// attempt fails, the last attempt's exception is rethrown.\n/// </summary>\n/// <remarks>\n/// Attempts never overlap, and the returned task completes after the last attempt has completed.\n/// <paramref name=\"maxAttempts\"/> is at least 1; a smaller value throws.\n/// </remarks>\npublic static async Task<T> RetryAsync<T>(Func<Task<T>> operation, int maxAttempts, Func<int, Task> delay)\n{\n    ArgumentOutOfRangeException.ThrowIfLessThan(maxAttempts, 1);\n\n    for (int attempt = 1; ; attempt++)\n    {\n        try\n        {\n            return await operation();\n        }\n        catch when (attempt < maxAttempts)\n        {\n            await delay(attempt);\n        }\n    }\n}"
+  },
+  {
+    "id": "M11",
+    "bug": false,
+    "kind": "clean",
+    "lines": 29,
+    "text": "/// <summary>\n/// Parses a log level name: \"trace\" 0, \"debug\" 1, \"info\" 2, \"warn\" 3, \"error\" 4 and \"fatal\" 5, with\n/// \"warning\" accepted as \"warn\". Names are matched ignoring case and surrounding whitespace,\n/// independent of the current culture.\n/// </summary>\n/// <remarks>\n/// A null or unknown name throws <see cref=\"FormatException\"/>.\n/// </remarks>\npublic static int ParseLogLevel(string? name)\n{\n    switch (name?.Trim().ToUpperInvariant())\n    {\n        case \"TRACE\":\n            return 0;\n        case \"DEBUG\":\n            return 1;\n        case \"INFO\":\n            return 2;\n        case \"WARN\":\n        case \"WARNING\":\n            return 3;\n        case \"ERROR\":\n            return 4;\n        case \"FATAL\":\n            return 5;\n        default:\n            throw new FormatException($\"Unknown log level '{name}'.\");\n    }\n}"
+  },
+  {
+    "id": "M12",
+    "bug": false,
+    "kind": "clean",
+    "lines": 18,
+    "text": "/// <summary>\n/// Reads <paramref name=\"stream\"/> from its current position to the end as UTF-8 text and returns its\n/// lines, without line terminators. A UTF-8 byte order mark at the start is skipped.\n/// </summary>\n/// <remarks>\n/// The caller owns <paramref name=\"stream\"/>: it stays open after the returned task completes.\n/// </remarks>\npublic static async Task<List<string>> ReadLinesAsync(Stream stream, CancellationToken cancellationToken = default)\n{\n    var lines = new List<string>();\n    using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: false, leaveOpen: true);\n    while (await reader.ReadLineAsync(cancellationToken) is { } line)\n    {\n        lines.Add(line);\n    }\n\n    return lines;\n}"
+  },
+  {
+    "id": "M13",
+    "bug": true,
+    "kind": "K7",
+    "lines": 26,
+    "text": "/// <summary>\n/// Converts a duration such as \"90s\", \"15m\", \"2h\" or \"1d\" to seconds. The number is an integer from 0\n/// to 2147483647 written with ASCII digits, and the unit is one of s (seconds), m (minutes), h (hours)\n/// or d (days).\n/// </summary>\n/// <remarks>\n/// Any other input throws <see cref=\"FormatException\"/>.\n/// </remarks>\npublic static long ToSeconds(string duration)\n{\n    if (duration.Length < 2\n        || !int.TryParse(duration.AsSpan(0, duration.Length - 1), NumberStyles.None, CultureInfo.InvariantCulture, out int amount))\n    {\n        throw new FormatException($\"Invalid duration: '{duration}'.\");\n    }\n\n    long unitSeconds = duration[^1] switch\n    {\n        's' => 1,\n        'm' => 60,\n        'h' => 3600,\n        _ => throw new FormatException($\"Unknown unit in '{duration}'.\"),\n    };\n\n    return amount * unitSeconds;\n}",
+    "span_changed": [
+      21,
+      22
+    ],
+    "span_acceptable": [
+      17,
+      22
+    ],
+    "span_effect": [],
+    "span": [
+      17,
+      21,
+      22
+    ]
+  },
+  {
+    "id": "M14",
+    "bug": false,
+    "kind": "clean",
+    "lines": 17,
+    "text": "/// <summary>\n/// Returns the <paramref name=\"count\"/> highest-scoring entries, highest first. Entries with equal\n/// scores keep their order from <paramref name=\"entries\"/>.\n/// </summary>\n/// <remarks>\n/// <paramref name=\"entries\"/> is left unchanged. When <paramref name=\"count\"/> exceeds the number of\n/// entries, all entries are returned. A negative <paramref name=\"count\"/> throws.\n/// </remarks>\npublic static List<(string Name, int Score)> TopScores(List<(string Name, int Score)> entries, int count)\n{\n    ArgumentOutOfRangeException.ThrowIfNegative(count);\n\n    return entries\n        .OrderByDescending(entry => entry.Score)\n        .Take(count)\n        .ToList();\n}"
+  },
+  {
+    "id": "M15",
+    "bug": false,
+    "kind": "clean",
+    "lines": 21,
+    "text": "/// <summary>\n/// Returns <paramref name=\"part\"/> as a whole-number percentage of <paramref name=\"whole\"/>, rounded\n/// half away from zero. Returns 0 when <paramref name=\"whole\"/> is 0.\n/// </summary>\n/// <remarks>\n/// <paramref name=\"part\"/> is non-negative and at most <paramref name=\"whole\"/>. Both can be as large as\n/// <see cref=\"long.MaxValue\"/>.\n/// </remarks>\npublic static int PercentOf(long part, long whole)\n{\n    ArgumentOutOfRangeException.ThrowIfNegative(part);\n    ArgumentOutOfRangeException.ThrowIfGreaterThan(part, whole);\n\n    if (whole == 0)\n    {\n        return 0;\n    }\n\n    decimal ratio = (decimal)part * 100 / whole;\n    return (int)Math.Round(ratio, MidpointRounding.AwayFromZero);\n}"
+  },
+  {
+    "id": "M16",
+    "bug": false,
+    "kind": "clean",
+    "lines": 24,
+    "text": "/// <summary>\n/// Returns the delivery estimate in business days for a shipping service: \"economy\" 8, \"standard\" 5,\n/// \"express\" 2 and \"overnight\" 1. Service names are matched ignoring case, independent of the current\n/// culture.\n/// </summary>\n/// <remarks>\n/// Any other service name throws <see cref=\"ArgumentException\"/>.\n/// </remarks>\npublic static int DeliveryDays(string service)\n{\n    switch (service.ToLowerInvariant())\n    {\n        case \"economy\":\n            return 8;\n        case \"standard\":\n            return 5;\n        case \"express\":\n            return 2;\n        case \"overnight\":\n            return 1;\n        default:\n            throw new ArgumentException($\"Unknown shipping service '{service}'.\", nameof(service));\n    }\n}"
+  },
+  {
+    "id": "M17",
+    "bug": true,
+    "kind": "K6",
+    "lines": 23,
+    "text": "/// <summary>\n/// Returns the shipping charge in cents. Standard shipping costs 499 cents, and is free when\n/// <paramref name=\"subtotalCents\"/> is 5000 or more. Express shipping always costs 999 cents.\n/// </summary>\n/// <remarks>\n/// A negative subtotal throws.\n/// </remarks>\npublic static int ShippingCents(int subtotalCents, bool express)\n{\n    ArgumentOutOfRangeException.ThrowIfNegative(subtotalCents);\n\n    if (express)\n    {\n        return 999;\n    }\n\n    if (subtotalCents > 5000)\n    {\n        return 0;\n    }\n\n    return 499;\n}",
+    "span_changed": [
+      17
+    ],
+    "span_acceptable": [],
+    "span_effect": [],
+    "span": [
+      17
+    ]
+  },
+  {
+    "id": "M18",
+    "bug": false,
+    "kind": "clean",
+    "lines": 30,
+    "text": "/// <summary>\n/// Masks a card number for display: every ASCII digit (0-9) except the last four becomes '*'. Other\n/// characters, such as spaces and hyphens, stay where they are. A number with four digits or fewer is\n/// returned unchanged.\n/// </summary>\npublic static string MaskCardNumber(string number)\n{\n    int digits = number.Count(char.IsAsciiDigit);\n    if (digits <= 4)\n    {\n        return number;\n    }\n\n    var masked = new StringBuilder(number.Length);\n    int seen = 0;\n    foreach (char c in number)\n    {\n        if (char.IsAsciiDigit(c))\n        {\n            seen++;\n            masked.Append(seen <= digits - 4 ? '*' : c);\n        }\n        else\n        {\n            masked.Append(c);\n        }\n    }\n\n    return masked.ToString();\n}"
+  },
+  {
+    "id": "M19",
+    "bug": true,
+    "kind": "K5",
+    "lines": 24,
+    "text": "/// <summary>\n/// Writes each non-blank item from <paramref name=\"source\"/>, trimmed, through <paramref name=\"write\"/>,\n/// one at a time and in order, and returns the number of items written.\n/// </summary>\n/// <remarks>\n/// The returned task completes after the last write has completed.\n/// </remarks>\npublic static async Task<int> CopyNonBlankAsync(\n    IAsyncEnumerable<string> source, Func<string, Task> write, CancellationToken cancellationToken = default)\n{\n    int written = 0;\n    await foreach (var item in source.WithCancellation(cancellationToken))\n    {\n        if (string.IsNullOrWhiteSpace(item))\n        {\n            continue;\n        }\n\n        write(item.Trim());\n        written++;\n    }\n\n    return written;\n}",
+    "span_changed": [
+      19
+    ],
+    "span_acceptable": [],
+    "span_effect": [],
+    "span": [
+      19
+    ]
+  },
+  {
+    "id": "M20",
+    "bug": true,
+    "kind": "K5",
+    "lines": 23,
+    "text": "/// <summary>\n/// Runs <paramref name=\"work\"/> while holding <paramref name=\"gate\"/>, so that work items sharing a\n/// gate never overlap, and returns its result. The gate is released when the work completes or fails.\n/// </summary>\n/// <remarks>\n/// <paramref name=\"gate\"/> is a <see cref=\"SemaphoreSlim\"/> with a count of 1.\n/// </remarks>\npublic static async Task<T> RunExclusiveAsync<T>(\n    SemaphoreSlim gate, Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken = default)\n{\n    await gate.WaitAsync(cancellationToken);\n    Task<T> running;\n    try\n    {\n        running = work(cancellationToken);\n    }\n    finally\n    {\n        gate.Release();\n    }\n\n    return await running;\n}",
+    "span_changed": [
+      12,
+      15,
+      22
+    ],
+    "span_acceptable": [],
+    "span_effect": [
+      19
+    ],
+    "span": [
+      12,
+      15,
+      19,
+      22
+    ]
+  },
+  {
+    "id": "M21",
+    "bug": true,
+    "kind": "K8",
+    "lines": 22,
+    "text": "/// <summary>\n/// Returns the distinct email addresses in <paramref name=\"addresses\"/>, trimmed and lowercased with\n/// the invariant culture, in order of first appearance. Blank entries are skipped.\n/// </summary>\n/// <remarks>\n/// <paramref name=\"addresses\"/> is left unchanged.\n/// </remarks>\npublic static List<string> NormalizeAddresses(List<string> addresses)\n{\n    var seen = new HashSet<string>(StringComparer.Ordinal);\n    var result = new List<string>();\n    for (int i = 0; i < addresses.Count; i++)\n    {\n        addresses[i] = addresses[i].Trim().ToLowerInvariant();\n        if (addresses[i].Length > 0 && seen.Add(addresses[i]))\n        {\n            result.Add(addresses[i]);\n        }\n    }\n\n    return result;\n}",
+    "span_changed": [
+      14,
+      15,
+      17
+    ],
+    "span_acceptable": [],
+    "span_effect": [],
+    "span": [
+      14,
+      15,
+      17
+    ]
+  },
+  {
+    "id": "M22",
+    "bug": false,
+    "kind": "clean",
+    "lines": 19,
+    "text": "/// <summary>\n/// Splits CSV text into rows of fields. Rows are separated by \"\\n\", \"\\r\\n\" or a lone \"\\r\", and fields\n/// by ','. Fields are trimmed and blank rows are skipped. Quoting is not supported.\n/// </summary>\n/// <remarks>\n/// Rows are read lazily: the caller may enumerate the result after this method returns, and may\n/// enumerate it more than once.\n/// </remarks>\npublic static IEnumerable<string[]> ReadRows(string csv)\n{\n    using var reader = new StringReader(csv);\n    while (reader.ReadLine() is { } line)\n    {\n        if (!string.IsNullOrWhiteSpace(line))\n        {\n            yield return line.Split(',').Select(field => field.Trim()).ToArray();\n        }\n    }\n}"
+  },
+  {
+    "id": "M23",
+    "bug": true,
+    "kind": "K7",
+    "lines": 27,
+    "text": "/// <summary>\n/// Decides whether a failed HTTP request should be retried. A request is retried on 408 Request\n/// Timeout, 429 Too Many Requests, 500, 502, 503 and 504, as long as <paramref name=\"attempt\"/> is\n/// below <paramref name=\"maxAttempts\"/>. No other status code is retried. A\n/// <paramref name=\"maxAttempts\"/> below 1 throws.\n/// </summary>\npublic static bool ShouldRetry(int statusCode, int attempt, int maxAttempts)\n{\n    ArgumentOutOfRangeException.ThrowIfLessThan(maxAttempts, 1);\n\n    if (attempt >= maxAttempts)\n    {\n        return false;\n    }\n\n    switch (statusCode)\n    {\n        case 408:\n        case 429:\n        case 500:\n        case 502:\n        case 503:\n            return true;\n        default:\n            return false;\n    }\n}",
+    "span_changed": [
+      22,
+      23
+    ],
+    "span_acceptable": [
+      16,
+      22,
+      24
+    ],
+    "span_effect": [],
+    "span": [
+      16,
+      22,
+      23,
+      24
+    ]
+  },
+  {
+    "id": "M24",
+    "bug": true,
+    "kind": "K5",
+    "lines": 19,
+    "text": "/// <summary>\n/// Opens gzip-compressed UTF-8 text for reading. The caller reads from the returned reader and\n/// disposes it.\n/// </summary>\n/// <remarks>\n/// Throws <see cref=\"InvalidDataException\"/> when <paramref name=\"compressed\"/> does not start with\n/// the gzip header bytes 0x1F 0x8B.\n/// </remarks>\npublic static StreamReader OpenGzipText(byte[] compressed)\n{\n    if (compressed.Length < 2 || compressed[0] != 0x1F || compressed[1] != 0x8B)\n    {\n        throw new InvalidDataException(\"The data is not gzip-compressed.\");\n    }\n\n    using var input = new MemoryStream(compressed, writable: false);\n    var gzip = new GZipStream(input, CompressionMode.Decompress);\n    return new StreamReader(gzip, Encoding.UTF8);\n}",
+    "span_changed": [
+      16
+    ],
+    "span_acceptable": [],
+    "span_effect": [
+      18
+    ],
+    "span": [
+      16,
+      18
+    ]
+  },
+  {
+    "id": "M25",
+    "bug": true,
+    "kind": "K7",
+    "lines": 23,
+    "text": "public enum Priority\n{\n    Low,\n    Normal,\n    High,\n    Urgent,\n}\n\n/// <summary>\n/// Returns the response deadline for a support ticket opened at <paramref name=\"openedAt\"/>: Urgent\n/// tickets within 1 hour, High within 4 hours, Normal within 24 hours and Low within 72 hours.\n/// </summary>\npublic static DateTimeOffset ResponseDeadline(Priority priority, DateTimeOffset openedAt)\n{\n    var allowed = priority switch\n    {\n        Priority.High => TimeSpan.FromHours(4),\n        Priority.Normal => TimeSpan.FromHours(24),\n        _ => TimeSpan.FromHours(72),\n    };\n\n    return openedAt + allowed;\n}",
+    "span_changed": [
+      17
+    ],
+    "span_acceptable": [
+      15,
+      19
+    ],
+    "span_effect": [],
+    "span": [
+      15,
+      17,
+      19
+    ]
+  },
+  {
+    "id": "M26",
+    "bug": true,
+    "kind": "K3",
+    "lines": 23,
+    "text": "/// <summary>\n/// Builds a manifest with one \"key=value\" line per entry, each ending in \"\\n\", sorted by key in\n/// ordinal order so that the manifest is the same on every machine whatever its culture settings.\n/// </summary>\n/// <remarks>\n/// Keys contain no '=' or line breaks. A value that contains '\\n' throws <see cref=\"ArgumentException\"/>.\n/// </remarks>\npublic static string BuildManifest(IReadOnlyDictionary<string, string> entries)\n{\n    var builder = new StringBuilder();\n    foreach (var key in entries.Keys.Order())\n    {\n        var value = entries[key];\n        if (value.Contains('\\n'))\n        {\n            throw new ArgumentException($\"The value for '{key}' contains a line break.\", nameof(entries));\n        }\n\n        builder.Append(key).Append('=').Append(value).Append('\\n');\n    }\n\n    return builder.ToString();\n}",
+    "span_changed": [
+      11
+    ],
+    "span_acceptable": [],
+    "span_effect": [],
+    "span": [
+      11
+    ]
+  },
+  {
+    "id": "M27",
+    "bug": true,
+    "kind": "K1",
+    "lines": 27,
+    "text": "/// <summary>\n/// Returns the moving averages of <paramref name=\"values\"/> over windows of <paramref name=\"window\"/>\n/// consecutive values: one average for each position where a full window fits, in order.\n/// </summary>\n/// <remarks>\n/// When <paramref name=\"window\"/> is larger than the number of values, the result is empty. A\n/// <paramref name=\"window\"/> below 1 throws.\n/// </remarks>\npublic static double[] MovingAverage(IReadOnlyList<double> values, int window)\n{\n    ArgumentOutOfRangeException.ThrowIfLessThan(window, 1);\n\n    int count = Math.Max(0, values.Count - window);\n    var averages = new double[count];\n    for (int start = 0; start < count; start++)\n    {\n        double sum = 0;\n        for (int i = start; i < start + window; i++)\n        {\n            sum += values[i];\n        }\n\n        averages[start] = sum / window;\n    }\n\n    return averages;\n}",
+    "span_changed": [
+      13
+    ],
+    "span_acceptable": [],
+    "span_effect": [
+      15
+    ],
+    "span": [
+      13,
+      15
+    ]
+  },
+  {
+    "id": "M28",
+    "bug": false,
+    "kind": "clean",
+    "lines": 19,
+    "text": "/// <summary>\n/// Returns the value of the first header named <paramref name=\"name\"/>, trimmed, or null when there is\n/// none. Header names are compared ignoring case (ordinal), independent of the current culture. An\n/// empty <paramref name=\"name\"/> throws <see cref=\"ArgumentException\"/>.\n/// </summary>\npublic static string? FindHeader(IEnumerable<KeyValuePair<string, string>> headers, string name)\n{\n    ArgumentException.ThrowIfNullOrEmpty(name);\n\n    foreach (var header in headers)\n    {\n        if (string.Equals(header.Key, name, StringComparison.OrdinalIgnoreCase))\n        {\n            return header.Value.Trim();\n        }\n    }\n\n    return null;\n}"
+  },
+  {
+    "id": "M29",
+    "bug": true,
+    "kind": "K3",
+    "lines": 15,
+    "text": "/// <summary>\n/// Returns true when <paramref name=\"host\"/> is on the internal network: its name is \"intranet\" or ends\n/// with \".internal\". Names are compared ignoring case, independent of the current culture. A trailing\n/// dot, as in the fully qualified \"wiki.internal.\", is ignored.\n/// </summary>\npublic static bool IsInternalHost(string host)\n{\n    if (host.EndsWith('.'))\n    {\n        host = host[..^1];\n    }\n\n    string name = host.ToLower();\n    return name == \"intranet\" || name.EndsWith(\".internal\", StringComparison.Ordinal);\n}",
+    "span_changed": [
+      13
+    ],
+    "span_acceptable": [],
+    "span_effect": [
+      14
+    ],
+    "span": [
+      13,
+      14
+    ]
+  },
+  {
+    "id": "M30",
+    "bug": true,
+    "kind": "K2",
+    "lines": 15,
+    "text": "/// <summary>\n/// Returns the average order value, rounded to cents (half away from zero). An empty collection has\n/// an average of 0.\n/// </summary>\npublic static decimal AverageOrderValue(IReadOnlyCollection<decimal> orderValues)\n{\n    decimal total = 0m;\n    foreach (var value in orderValues)\n    {\n        total += value;\n    }\n\n    decimal average = total / orderValues.Count;\n    return Math.Round(average, 2, MidpointRounding.AwayFromZero);\n}",
+    "span_changed": [
+      7
+    ],
+    "span_acceptable": [
+      5,
+      13
+    ],
+    "span_effect": [],
+    "span": [
+      5,
+      7,
+      13
+    ]
+  },
+  {
+    "id": "M31",
+    "bug": false,
+    "kind": "clean",
+    "lines": 18,
+    "text": "/// <summary>\n/// Returns <paramref name=\"ids\"/> without duplicates, keeping the first occurrence of each id, in the\n/// original order. <paramref name=\"ids\"/> is left unchanged.\n/// </summary>\npublic static int[] RemoveDuplicates(int[] ids)\n{\n    var seen = new HashSet<int>(ids.Length);\n    var result = new List<int>(ids.Length);\n    foreach (int id in ids)\n    {\n        if (seen.Add(id))\n        {\n            result.Add(id);\n        }\n    }\n\n    return result.ToArray();\n}"
+  },
+  {
+    "id": "M32",
+    "bug": true,
+    "kind": "K8",
+    "lines": 23,
+    "text": "/// <summary>\n/// Combines default settings with overrides. The result holds every default, with overridden keys\n/// replaced by their override values, plus the keys that appear only in <paramref name=\"overrides\"/>.\n/// An override whose value is null removes that key from the result. Neither input is modified.\n/// </summary>\npublic static Dictionary<string, string> MergeSettings(\n    Dictionary<string, string> defaults, IReadOnlyDictionary<string, string?> overrides)\n{\n    var merged = defaults;\n    foreach (var (key, value) in overrides)\n    {\n        if (value is null)\n        {\n            merged.Remove(key);\n        }\n        else\n        {\n            merged[key] = value;\n        }\n    }\n\n    return merged;\n}",
+    "span_changed": [
+      9
+    ],
+    "span_acceptable": [],
+    "span_effect": [
+      14,
+      18
+    ],
+    "span": [
+      9,
+      14,
+      18
+    ]
+  }
+]

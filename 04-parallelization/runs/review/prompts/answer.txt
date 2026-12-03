@@ -1,0 +1,3 @@
+The method's XML doc comment is its contract. The code compiles: .NET 10, C# with nullable reference types and implicit usings, plus System.Globalization, System.Text and System.IO.Compression. Decide whether the method violates its contract for some input the contract allows.
+
+Answer BUG if it does and NO_BUG if it does not. For BUG, give the number of the line most responsible for the defect; for NO_BUG, give null. In reason, say in one sentence what goes wrong, or why the method is correct.

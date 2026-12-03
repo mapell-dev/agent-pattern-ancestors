@@ -3,6 +3,11 @@
     <Project Path="03-routing/Routing.Tests/Routing.Tests.csproj" />
     <Project Path="03-routing/Routing/Routing.csproj" />
   </Folder>
+  <Folder Name="/04-parallelization/">
+    <Project Path="04-parallelization/ReviewSet.Tests/ReviewSet.Tests.csproj" />
+    <Project Path="04-parallelization/ReviewSet/ReviewSet.csproj" />
+    <Project Path="04-parallelization/Runner/Runner.csproj" />
+  </Folder>
   <Folder Name="/shared/">
     <Project Path="shared/Shared/Shared.csproj" />
   </Folder>

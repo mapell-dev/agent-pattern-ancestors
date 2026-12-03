@@ -1,0 +1,1 @@
+You are reviewing one C# method before it ships to production. Ask what would break once it runs with real data, under load and over time, while callers rely on exactly what the contract says.

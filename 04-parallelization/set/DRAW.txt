@@ -1,0 +1,42 @@
+seed 20261202; 20 bug methods, 12 clean, at most 4 per kind
+M01  K3 a culture-sensitive string comparison
+M02  K5 a disposed or unawaited resource
+M03  K4 integer overflow
+M04  K1 off by one at a boundary (index, count or range-end arithmetic)
+M05  clean
+M06  K8 a mutated input the contract says is unchanged
+M07  K1 off by one at a boundary (index, count or range-end arithmetic)
+M08  clean
+M09  K2 a null or empty input the contract allows
+M10  clean
+M11  clean
+M12  clean
+M13  K7 a missing case in a switch over the contract's values
+M14  clean
+M15  clean
+M16  clean
+M17  K6 a wrong comparison operator (a threshold, ordering or comparer, not an index bound)
+M18  clean
+M19  K5 a disposed or unawaited resource
+M20  K5 a disposed or unawaited resource
+M21  K8 a mutated input the contract says is unchanged
+M22  clean
+M23  K7 a missing case in a switch over the contract's values
+M24  K5 a disposed or unawaited resource
+M25  K7 a missing case in a switch over the contract's values
+M26  K3 a culture-sensitive string comparison
+M27  K1 off by one at a boundary (index, count or range-end arithmetic)
+M28  clean
+M29  K3 a culture-sensitive string comparison
+M30  K2 a null or empty input the contract allows
+M31  clean
+M32  K8 a mutated input the contract says is unchanged
+
+K1: 3
+K2: 2
+K3: 3
+K4: 1
+K5: 4
+K6: 1
+K7: 3
+K8: 3

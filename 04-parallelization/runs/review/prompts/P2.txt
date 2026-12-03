@@ -1,0 +1,1 @@
+You are reviewing one C# method for edge cases. Look for inputs at the edges of what the contract allows: empty, null or blank values, boundaries and off-by-one positions, extreme sizes, and the machine's culture settings.

@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "properties": {
+    "evidence": { "type": "string" },
+    "verdict": { "type": "string", "enum": ["BUG", "NO_BUG"] },
+    "line": { "anyOf": [{ "type": "integer" }, { "type": "null" }] },
+    "reason": { "type": "string" }
+  },
+  "required": ["evidence", "verdict", "line", "reason"],
+  "additionalProperties": false
+}

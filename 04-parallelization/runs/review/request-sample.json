@@ -1,0 +1,43 @@
+{
+  "model": "claude-haiku-5-5",
+  "max_tokens": 16000,
+  "system": "You are reviewing one C# method.\n\nThe method\u0027s XML doc comment is its contract. The code compiles: .NET 10, C# with nullable reference types and implicit usings, plus System.Globalization, System.Text and System.IO.Compression. Decide whether the method violates its contract for some input the contract allows.\n\nAnswer BUG if it does and NO_BUG if it does not. For BUG, give the number of the line most responsible for the defect; for NO_BUG, give null. In reason, say in one sentence what goes wrong, or why the method is correct.\n\nBefore the verdict, fill the evidence field with the evidence behind your answer: the contract clauses and the concrete inputs you checked, and what the method returns or throws for each. Keep it short.",
+  "user": "\u0060\u0060\u0060csharp\n 1  /// \u003Csummary\u003E\n 2  /// Returns the tags from \u003Cparamref name=\u0022candidates\u0022/\u003E that appear in \u003Cparamref name=\u0022allowed\u0022/\u003E.\n 3  /// \u003C/summary\u003E\n 4  /// \u003Cremarks\u003E\n 5  /// Tags are ASCII identifiers. Candidates are trimmed, and matching ignores case and must not depend on\n 6  /// the current culture. The result keeps the order of \u003Cparamref name=\u0022candidates\u0022/\u003E and holds each\n 7  /// allowed tag at most once, spelled as in \u003Cparamref name=\u0022allowed\u0022/\u003E. Allowed tags are distinct\n 8  /// ignoring case.\n 9  /// \u003C/remarks\u003E\n10  public static List\u003Cstring\u003E FilterAllowedTags(IEnumerable\u003Cstring\u003E candidates, IReadOnlyList\u003Cstring\u003E allowed)\n11  {\n12      var result = new List\u003Cstring\u003E();\n13      foreach (var candidate in candidates)\n14      {\n15          var tag = candidate.Trim();\n16          foreach (var known in allowed)\n17          {\n18              if (string.Equals(tag, known, StringComparison.CurrentCultureIgnoreCase) \u0026\u0026 !result.Contains(known))\n19              {\n20                  result.Add(known);\n21                  break;\n22              }\n23          }\n24      }\n25\n26      return result;\n27  }\n\u0060\u0060\u0060",
+  "effort": "medium",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "evidence": {
+        "type": "string"
+      },
+      "verdict": {
+        "type": "string",
+        "enum": [
+          "BUG",
+          "NO_BUG"
+        ]
+      },
+      "line": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "reason": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "evidence",
+      "verdict",
+      "line",
+      "reason"
+    ],
+    "additionalProperties": false
+  },
+  "thinking": "omitted (adaptive)"
+}

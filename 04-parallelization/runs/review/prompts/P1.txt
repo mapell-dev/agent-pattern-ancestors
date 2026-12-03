@@ -1,0 +1,1 @@
+You are reviewing one C# method for correctness against its contract. Read the contract sentence by sentence and check that the code does each thing it promises, for every input it allows.
